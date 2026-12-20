@@ -54,8 +54,13 @@ const KEY="spy-party-session-v3",MAX=30,GUIDE_VIDEO_URL="";
 const phases=["setup","roles","rules","round","probe","discussion","vote","result"];
 const labels={setup:"PHÒNG CHỜ",rules:"LUẬT CHƠI",roles:"PHÂN VAI",round:"HỎI A/B",probe:"CHẤT VẤN",discussion:"THẢO LUẬN",vote:"BÌNH CHỌN",result:"KẾT QUẢ"};
 function initial(){return {phase:"setup",count:10,spyCount:2,questionSeconds:60,discussionMinutes:5,names:Array.from({length:10},(_,i)=>"Người chơi "+(i+1)),keyword:"",roles:[],distributing:false,roleIndex:0,showRole:false,starter:null,visited:[],turn:0,target:null,a:"",b:"",answer:"",roundHistory:[],probeAsker:null,probeTarget:null,probeHistory:[],votes:[],seconds:0,running:false,deadline:null};}
-let s=initial();try{const old=JSON.parse(sessionStorage.getItem(KEY));if(old&&phases.includes(old.phase)&&Array.isArray(old.names)&&old.names.length<=MAX&&Array.isArray(old.roles))s=Object.assign(initial(),old,{showRole:false,running:false,deadline:null});}catch(e){}
-function save(){try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+const previewRules=new URLSearchParams(location.search).get("view")==="rules";
+let s=initial();
+if(previewRules){
+  Object.assign(s,{phase:"rules",count:4,spyCount:1});
+  document.title="Luật chơi | Ai là gián điệp?";
+}else try{const old=JSON.parse(sessionStorage.getItem(KEY));if(old&&phases.includes(old.phase)&&Array.isArray(old.names)&&old.names.length<=MAX&&Array.isArray(old.roles))s=Object.assign(initial(),old,{showRole:false,running:false,deadline:null});}catch(e){}
+function save(){if(previewRules)return;try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function change(o){
   const advance=(o.phase&&o.phase!==s.phase)||o.turn!==undefined;
   Object.assign(s,o);save();render();
@@ -72,9 +77,40 @@ function persons(selectable,selected,act,states){selectable=selectable||[];selec
 function nameFields(){
   return s.names.map((name,i)=>`<label>${portrait(i)}<input data-name="${i}" aria-label="Người chơi ${i+1}" placeholder="Người chơi ${i+1}" value="${escapeHTML(name)}"></label>`).join("");
 }
-function setup(){return '<div class="intro">'+city()+'<b>HỒ SƠ MẬT / 01</b><h1><span class="lettering lead"><span>AI LÀ</span></span> <span class="lettering accent"><span>GIÁN ĐIỆP?</span></span></h1><p>Một từ khóa bí mật. Những câu hỏi A hoặc B. Và những người đang cố che giấu thân phận.</p></div><div class="layout"><section class="panel"><h2><span class="lettering section0"><span>01 - Thiết lập ván chơi</span></span></h2><div class="cols three">'+field("count","Số người chơi",s.count,"number",3,MAX)+field("spies","Số gián điệp",s.spyCount,"number",1,MAX-1)+field("seconds","Giây / câu hỏi",s.questionSeconds,"number",10,900)+'</div><div class="cols">'+field("minutes","Thảo luận (phút)",s.discussionMinutes,"number",1,120)+field("keyword","Từ khóa bí mật",s.keyword)+'</div><div class="hint">Chỉ quản trò nhập từ khóa và chọn gián điệp. Không cho người chơi xem màn hình này.</div><h2><span class="lettering section1"><span>02 - Danh sách người chơi</span></span> (<span id="nameCount">'+s.count+'</span>)</h2><div class="names" id="names">'+nameFields()+'</div><div class="row" style="margin-top:18px">'+btn("Tiếp tục · Chọn gián điệp →","submit","primary full")+'</div></section><aside class="panel"><h2><span class="lettering section2"><span>Luật chơi nhanh</span></span></h2><a href="rules.html" target="_blank" rel="noopener" style="color:#ffcf91;font-weight:700">Xem luật và mẹo chơi ↗</a><div class="side"><strong>01 · Chia phe bí mật</strong><p>Người thường biết từ khóa, gián điệp không biết.</p></div><div class="side"><strong>02 · Vòng hỏi A/B</strong><p>Người mở đầu được chọn ngẫu nhiên, hỏi nối tiếp cho đến khi quay về người đầu tiên.</p></div><div class="side"><strong>03 · Một lượt chất vấn</strong><p>Chọn một người hỏi hoặc để cả nhóm cùng hỏi. Chọn một người trả lời A hoặc B.</p></div><div class="side"><strong>04 · Bình chọn</strong><p>Thảo luận và chọn ra số người nghi ngờ bằng số gián điệp.</p></div><p class="muted" style="font-size:12px">Trò chơi không cần máy chủ. Dữ liệu chỉ lưu trong tab hiện tại.</p></aside></div>'}
+function setup(){return '<div class="intro">'+city()+'<b>HỒ SƠ MẬT / 01</b><h1><span class="lettering lead"><span>AI LÀ</span></span> <span class="lettering accent"><span>GIÁN ĐIỆP?</span></span></h1><p>Một từ khóa bí mật. Những câu hỏi A hoặc B. Và những người đang cố che giấu thân phận.</p></div><div class="layout"><section class="panel"><h2><span class="lettering section0"><span>01 - Thiết lập ván chơi</span></span></h2><div class="cols three">'+field("count","Số người chơi",s.count,"number",3,MAX)+field("spies","Số gián điệp",s.spyCount,"number",1,MAX-1)+field("seconds","Giây / câu hỏi",s.questionSeconds,"number",10,900)+'</div><div class="cols">'+field("minutes","Thảo luận (phút)",s.discussionMinutes,"number",1,120)+field("keyword","Từ khóa bí mật",s.keyword)+'</div><div class="hint">Chỉ quản trò nhập từ khóa và chọn gián điệp. Không cho người chơi xem màn hình này.</div><h2><span class="lettering section1"><span>02 - Danh sách người chơi</span></span> (<span id="nameCount">'+s.count+'</span>)</h2><div class="names" id="names">'+nameFields()+'</div><div class="row" style="margin-top:18px">'+btn("Tiếp tục · Chọn gián điệp →","submit","primary full")+'</div></section><aside class="panel"><h2><span class="lettering section2"><span>Luật chơi nhanh</span></span></h2><a href="index.html?view=rules" target="_blank" rel="noopener" style="color:#ffcf91;font-weight:700">Xem luật và mẹo chơi ↗</a><div class="side"><strong>01 · Chia phe bí mật</strong><p>Người thường biết từ khóa, gián điệp không biết.</p></div><div class="side"><strong>02 · Vòng hỏi A/B</strong><p>Người mở đầu được chọn ngẫu nhiên, hỏi nối tiếp cho đến khi quay về người đầu tiên.</p></div><div class="side"><strong>03 · Một lượt chất vấn</strong><p>Chọn một người hỏi hoặc để cả nhóm cùng hỏi. Chọn một người trả lời A hoặc B.</p></div><div class="side"><strong>04 · Bình chọn</strong><p>Thảo luận và chọn ra số người nghi ngờ bằng số gián điệp.</p></div><p class="muted" style="font-size:12px">Trò chơi không cần máy chủ. Dữ liệu chỉ lưu trong tab hiện tại.</p></aside></div>'}
 function readSetup(){const count=Number(node("count").value),spyCount=Number(node("spies").value),questionSeconds=Number(node("seconds").value),discussionMinutes=Number(node("minutes").value),keyword=node("keyword").value.trim();if(!Number.isInteger(count)||count<3||count>MAX)return warning("Số người chơi cần từ 3 đến "+MAX),false;if(!Number.isInteger(spyCount)||spyCount<1||spyCount>=count)return warning("Số gián điệp phải từ 1 đến số người chơi trừ 1"),false;if(!Number.isInteger(questionSeconds)||questionSeconds<10||questionSeconds>900)return warning("Thời gian hỏi 10–900 giây"),false;if(!Number.isInteger(discussionMinutes)||discussionMinutes<1||discussionMinutes>120)return warning("Thời gian thảo luận 1–120 phút"),false;if(!keyword)return warning("Hãy nhập từ khóa"),false;const names=Array.from(document.querySelectorAll("[data-name]")).map((e,i)=>e.value.trim()||"Người chơi "+(i+1));if(names.length!==count||new Set(names.map(x=>x.toLowerCase())).size!==count)return warning("Tên người chơi không được trùng nhau"),false;Object.assign(s,{count,spyCount,questionSeconds,discussionMinutes,keyword,names});return true}
-function rules(){return heading('<span class="lettering phase0"><span>Luật chơi</span></span>',"Quản trò đọc luật cho mọi người trước khi bắt đầu.")+'<section class="panel center">'+rulesContent(s)+'<div class="row" style="margin-top:17px">'+'<details class="video-guide"><summary>▶ Video hướng dẫn chơi</summary>'+(GUIDE_VIDEO_URL?'<video controls preload="metadata" style="width:100%;max-height:320px" src="'+escapeHTML(GUIDE_VIDEO_URL)+'"></video>':'<div class="video-placeholder">Video hướng dẫn sẽ được cập nhật sau.</div>')+'</details>'+btn("← Chọn lại gián điệp","editRoles","outline")+btn("Đã gửi từ khóa riêng · Bắt đầu →","startDistribution")+'</div></section>'}
+function rules(){
+  const title='<span class="lettering phase0"><span>Luật chơi</span></span>';
+  const intro=previewRules
+    ? "Ai là gián điệp? · Ví dụ với 4 người chơi, gồm 3 Dân làng và 1 Gián điệp."
+    : "Quản trò đọc luật cho mọi người trước khi bắt đầu.";
+  const video=GUIDE_VIDEO_URL
+    ? `<video controls preload="metadata" style="width:100%;max-height:320px" src="${escapeHTML(GUIDE_VIDEO_URL)}"></video>`
+    : '<div class="video-placeholder">Video hướng dẫn sẽ được cập nhật sau.</div>';
+  const actions=previewRules
+    ? '<a class="btn primary" style="text-decoration:none" href="index.html">Vào game →</a>'
+    : btn("← Chọn lại gián điệp","editRoles","outline")+btn("Đã gửi từ khóa riêng · Bắt đầu →","startDistribution");
+  return heading(title,intro)+`<section class="panel center">
+    ${rulesContent(s)}
+    ${previewRules?'<p class="muted">Quản trò có thể thay đổi số người chơi, số Gián điệp và thời gian mỗi vòng.</p>':""}
+    <div class="row" style="margin-top:17px">
+      <details class="video-guide"><summary>▶ Video hướng dẫn chơi</summary>${video}</details>
+      ${btn("Sao chép liên kết luật chơi","shareRules","outline")}${actions}
+    </div>
+    <div id="shareStatus" role="status" style="overflow-wrap:anywhere;user-select:all"></div>
+  </section>`;
+}
+async function shareRules(){
+  const url=new URL("index.html?view=rules",location.href).href;
+  const status=node("shareStatus");
+  try{
+    await navigator.clipboard.writeText(url);
+    status.textContent="Đã sao chép liên kết luật chơi.";
+  }catch{
+    status.textContent=url;
+    window.getSelection().selectAllChildren(status);
+  }
+}
 function roles(){return heading('<span class="lettering phase1"><span>Phân vai bí mật</span></span>',"Quản trò chọn chính xác "+s.spyCount+" gián điệp trong danh sách bên dưới.")+'<section class="panel"><p class="tag">ĐÃ CHỌN '+s.roles.length+" / "+s.spyCount+"</p>"+persons(s.names.map((_,i)=>i),s.roles,"toggleSpy")+'<div class="row" style="margin-top:18px">'+btn("← Thiết lập","backSetup","outline")+btn("Xác nhận · Xem luật chơi →","confirmRoles","primary",s.roles.length!==s.spyCount)+'</div></section>'}
 function distribution(){let spy=s.roles.includes(s.roleIndex);return heading('<span class="lettering phase2"><span>Gửi thông tin bí mật</span></span>',"Chỉ cho người có tên bên dưới nhìn màn hình, sau đó ẩn trước khi đưa cho người tiếp theo.")+'<section class="panel center" style="text-align:center"><p class="tag">NGƯỜI '+(s.roleIndex+1)+' / '+s.count+'</p><h2 class="title">'+escapeHTML(s.names[s.roleIndex])+'</h2>'+(s.showRole?'<div class="secret"><p class="muted">'+(spy?"VAI TRÒ":"TỪ KHÓA")+'</p><strong>'+(spy?"BẠN LÀ GIÁN ĐIỆP":escapeHTML(s.keyword))+'</strong><p class="muted">'+(spy?"Bạn không biết từ khóa. Hãy hòa nhập và tìm cách tránh bị phát hiện.":"Bạn biết từ khóa. Đừng nói thẳng đáp án.")+'</p></div>':'<div class="hint" style="text-align:center">Đảm bảo người khác không nhìn thấy thông tin của bạn.</div>')+'<div class="row" style="justify-content:center">'+(s.showRole?btn(s.roleIndex===s.count-1?"Đã gửi · Bắt đầu →":"Đã gửi · Người tiếp theo →","nextRole","mint"):btn("Hiện vai trò / từ khóa","showRole"))+'</div></section>'}
 function random(n){const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n}
@@ -92,6 +128,7 @@ function tick(){if(!s.running||!s.deadline)return;let next=Math.max(0,Math.ceil(
 function clockToggle(){if(s.running){tick();s.running=false;s.deadline=null}else{if(s.seconds<=0)return warning("Hãy đặt lại đồng hồ");s.running=true;s.deadline=Date.now()+s.seconds*1000}save();render()}
 function clockReset(){s.seconds=s.phase==="discussion"?s.discussionMinutes*60:s.questionSeconds;s.running=false;s.deadline=null;save();render()}
 function handle(act,i){i=Number(i);switch(act){
+case "shareRules":shareRules();break;
 case "submit":if(readSetup())change({phase:"roles",roles:[],distributing:false});break;
 case "backSetup":change({phase:"setup"});break;
 case "backRules":change({phase:"rules",distributing:false,roles:[]});break;
@@ -133,4 +170,5 @@ document.addEventListener("input",e=>{if(s.phase==="setup"&&e.target.id==="count
 if(s.phase==="probe"&&s.answer)Object.assign(s,{a:"",b:"",answer:"",...countdown(false)});
 if(s.phase==="round" && s.turn===s.count-1 && s.target===null)s.target=s.starter;
 if(s.phase==="probe" && s.probeHistory.length)Object.assign(s,{phase:"discussion",seconds:s.discussionMinutes*60});
-setInterval(tick,250);render();
+if(!previewRules)setInterval(tick,250);
+render();

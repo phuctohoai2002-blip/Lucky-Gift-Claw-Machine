@@ -50,3 +50,13 @@ header{padding-bottom:18px}
   .cols.three .field{display:flex;flex-direction:column;justify-content:space-between}
 }
 
+
+.tips{margin-top:16px;border-block:1px solid #394647;text-align:left}
+.tips summary{font-weight:750;color:#efcb92}
+.tip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:14px}
+.tip-grid section{background:#11191c;padding:14px;border-radius:5px;border-top:2px solid currentColor;color:#87dfc2}
+.tip-grid section+section{color:#ff957c}
+.tip-grid h3{margin:0;font-size:17px}
+.tip-grid ul{padding-left:17px;margin:8px 0 0;color:#e0e4dd;font-size:14px;line-height:1.5}
+.tip-grid li+li{margin-top:9px}
+@media(max-width:620px){.tip-grid{grid-template-columns:1fr}}

@@ -64,8 +64,8 @@ function board(probe){
 function round(){return board(false)}
 function probe(){return board(true)}
 
-function countdown(active){
-  return {seconds:s.questionSeconds,running:active,deadline:active?Date.now()+s.questionSeconds*1000:null};
+function countdown(active,seconds=s.questionSeconds){
+  return {seconds,running:active,deadline:active?Date.now()+seconds*1000:null};
 }
 function recordChoice(answer){
   const probe=s.phase==="probe",target=probe?s.probeTarget:s.target;
@@ -75,7 +75,7 @@ function recordChoice(answer){
   if(!a||!b)return warning("Nhập đủ nội dung A và B");
   const entry={asker,target,a,b,answer};
   const stop={running:false,deadline:null};
-  if(probe)change({...stop,phase:"discussion",probeHistory:[entry],seconds:s.discussionMinutes*60});
+  if(probe)change({phase:"discussion",probeHistory:[entry],...countdown(true,s.discussionMinutes*60)});
   else change({...stop,a,b,answer,roundHistory:[...s.roundHistory,entry]});
 }
 document.addEventListener("change",e=>{

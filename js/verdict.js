@@ -5,11 +5,11 @@ function result(){
   return stepbar()+`<section class="verdict ${win?"solved":"escaped"}">
     <div class="seal"><b>${hits}/${s.spyCount}</b>ĐÃ TÌM RA</div>
     <div><small>HỒ SƠ MẬT　/　KẾT QUẢ</small>
-    <h1>${win?"Đã bắt đủ gián điệp!":"Gián điệp thắng!"}</h1>
+    <h1><span class="lettering ${win?"captured":"escape"}"><span>${win?"Đã bắt đủ gián điệp!":"Gián điệp thắng!"}</span></span></h1>
     <p>${win?"Phe biết từ khóa chiến thắng.":(s.spyCount-hits)+" gián điệp đã lọt qua vòng bình chọn."}</p>
     <div class="key">Từ khóa <strong>${escapeHTML(s.keyword)}</strong></div></div>
   </section>
-  <section class="panel"><h2>Hồ sơ nghi phạm</h2><div class="files">
+  <section class="panel"><h2><span class="lettering suspects"><span>Hồ sơ nghi phạm</span></span></h2><div class="files">
     ${files.map(i=>{
       const spy=s.roles.includes(i),picked=s.votes.includes(i);
       return `<article class="dossier ${spy&&picked?"caught":"missed"}">

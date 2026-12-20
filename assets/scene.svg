@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice">
+<style>
+@keyframes pulse{0%,100%{opacity:.18}50%{opacity:.87}}
+@keyframes fall{to{transform:translate(-35px,100px)}}
+.blue{animation:pulse 5s infinite}.red{animation:pulse 5s -2.5s infinite}.drops{animation:fall 1.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.blue,.red,.drops{animation:none}}
+</style>
+<defs>
+<pattern id="rain" width="35" height="100" patternUnits="userSpaceOnUse"><path stroke="#cadedd" opacity=".19" d="M12 18l-5 14M31 65l-3 9"/></pattern>
+<pattern id="wall" width="98" height="52" patternUnits="userSpaceOnUse"><rect width="98" height="52" fill="#1a272b"/><path stroke="#10191c" stroke-width="3" d="M0 0H98M0 26H98M20 0V26M70 26V52"/></pattern>
+<pattern id="tape" width="300" height="38" patternUnits="userSpaceOnUse"><rect width="300" height="38" fill="#c79a4a"/><path stroke="#1b1d19" stroke-width="12" d="M0 38L24 0M24 38L48 0M48 38L72 0"/><text x="89" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#14191b">POLICE • DO NOT CROSS</text></pattern>
+<radialGradient id="blue"><stop stop-color="#4c97cd"/><stop offset="1" stop-color="#123b60" stop-opacity="0"/></radialGradient>
+<radialGradient id="red"><stop stop-color="#ff5636"/><stop offset="1" stop-color="#8d2922" stop-opacity="0"/></radialGradient>
+<linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffe9a3" stop-opacity=".5"/><stop offset="1" stop-color="#dec68b" stop-opacity=".03"/></linearGradient>
+</defs>
+<path fill="url(#wall)" d="M0 0H1200V450H0Z"/>
+<path fill="#0c1518" d="M0 420H1200V680H0ZM90 130H288V420H90ZM780 120H1130V388H780Z"/>
+<path stroke="#384442" stroke-width="12" d="M780 207H1130M780 298H1130M955 120V388M40 0V441M1156 0V441"/>
+<ellipse class="blue" cx="60" cy="430" rx="500" ry="450" fill="url(#blue)"/>
+<ellipse class="red" cx="1130" cy="430" rx="520" ry="490" fill="url(#red)"/>
+<path stroke="#090f10" stroke-width="6" d="M600 0V180"/>
+<path fill="#101619" d="M535 210L580 172H620L665 210Z"/>
+<path fill="url(#light)" d="M536 210H664L930 551H270Z"/>
+<ellipse cx="600" cy="210" rx="60" ry="6" fill="#ffe8b0"/>
+<path stroke="#d7d7bf" stroke-width="4" fill="none" opacity=".79" d="M480 469q-70-10-56 13t58 3l42 25 89-7 128 29 18-9-120-41 105-13 2-13-135 6-80-7-52-24-23 4 49 27Z"/>
+<path fill="#d0a44e" d="M387 500h37l12 46h-59ZM662 412h34l8 38h-50Z"/>
+<g font-family="monospace" font-size="32" font-weight="bold"><text x="396" y="535">1</text><text x="669" y="441">2</text></g>
+<rect x="-120" width="1500" height="38" fill="url(#tape)" transform="translate(0 512) rotate(6)"/>
+<rect x="-120" width="1500" height="38" fill="url(#tape)" transform="translate(0 370) rotate(-9)"/>
+<rect class="drops" width="1300" height="800" y="-110" fill="url(#rain)"/>
+</svg>

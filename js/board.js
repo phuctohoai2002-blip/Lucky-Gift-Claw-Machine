@@ -31,7 +31,7 @@ function ledger(){
   },s.turn,true,probe));
   const waiting=s.names.map((_,i)=>i).filter(i=>!s.visited.includes(i));
   return `<aside class="panel roster" id="progress">
-    <h2>Diễn biến ván chơi <small>${s.roundHistory.length} / ${s.count}</small></h2>
+    <h2><span class="lettering ledger-title"><span>Diễn biến ván chơi</span></span> <small>${s.roundHistory.length} / ${s.count}</small></h2>
     <div class="scroll"><table>
       <thead><tr><th>Người chơi</th><th>Câu hỏi</th><th>Người trả lời</th><th>Trả lời</th></tr></thead>
       <tbody>${rows.join("")}</tbody></table></div>

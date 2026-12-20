@@ -50,7 +50,7 @@ function city(){
   </svg>`;
 }
 
-const KEY="spy-party-session-v3",MAX=30,GUIDE_VIDEO_URL="";
+const KEY="spy-party-session-v3",MAX=30,GUIDE_VIDEO_URL="Ai-la-gian-diep-Dung-yen.mp4";
 const phases=["setup","roles","rules","round","probe","discussion","vote","result"];
 const labels={setup:"PHÒNG CHỜ",rules:"LUẬT CHƠI",roles:"PHÂN VAI",round:"HỎI A/B",probe:"CHẤT VẤN",discussion:"THẢO LUẬN",vote:"BÌNH CHỌN",result:"KẾT QUẢ"};
 function initial(){return {phase:"setup",count:10,spyCount:2,questionSeconds:60,discussionMinutes:5,names:Array.from({length:10},(_,i)=>"Người chơi "+(i+1)),keyword:"",roles:[],distributing:false,roleIndex:0,showRole:false,starter:null,visited:[],turn:0,target:null,a:"",b:"",answer:"",roundHistory:[],probeAsker:null,probeTarget:null,probeHistory:[],votes:[],seconds:0,running:false,deadline:null};}
@@ -84,17 +84,21 @@ function rules(){
   const intro=previewRules
     ? "Ai là gián điệp? · Ví dụ với 4 người chơi, gồm 3 Dân làng và 1 Gián điệp."
     : "Quản trò đọc luật cho mọi người trước khi bắt đầu.";
-  const video=GUIDE_VIDEO_URL
-    ? `<video controls preload="metadata" style="width:100%;max-height:320px" src="${escapeHTML(GUIDE_VIDEO_URL)}"></video>`
-    : '<div class="video-placeholder">Video hướng dẫn sẽ được cập nhật sau.</div>';
+  const video=`<details open class="video-guide">
+    <summary>Video hướng dẫn chơi</summary>
+    <video controls playsinline preload="metadata" aria-label="Video hướng dẫn chơi Ai là gián điệp?"
+      style="display:block;width:100%;max-height:60vh;aspect-ratio:16/9;background:#090f12;border-radius:6px"
+      src="${GUIDE_VIDEO_URL}"></video>
+    <a style="display:inline-block;margin-top:8px;color:#ffcf91" href="${GUIDE_VIDEO_URL}" target="_blank" rel="noopener">Mở video trong tab mới ↗</a>
+  </details>`;
   const actions=previewRules
     ? '<a class="btn primary" style="text-decoration:none" href="index.html">Vào game →</a>'
     : btn("← Chọn lại gián điệp","editRoles","outline")+btn("Đã gửi từ khóa riêng · Bắt đầu →","startDistribution");
   return heading(title,intro)+`<section class="panel center">
+    ${video}
     ${rulesContent(s)}
     ${previewRules?'<p class="muted">Quản trò có thể thay đổi số người chơi, số Gián điệp và thời gian mỗi vòng.</p>':""}
     <div class="row" style="margin-top:17px">
-      <details class="video-guide"><summary>▶ Video hướng dẫn chơi</summary>${video}</details>
       ${btn("Sao chép liên kết luật chơi","shareRules","outline")}${actions}
     </div>
     <div id="shareStatus" role="status" style="overflow-wrap:anywhere;user-select:all"></div>
@@ -119,7 +123,10 @@ function timefmt(n){n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).p
 function timer(){const waiting=s.phase==="round"?s.target===null:s.phase==="probe"&&s.probeTarget===null;return '<div class="clock" id="clock"><strong id="time">'+timefmt(s.seconds)+'</strong><p class="muted" id="timerState">'+(s.running?"Đang chạy":"Đang tạm dừng")+'</p><div class="row" style="justify-content:center">'+btn(s.running?"Tạm dừng":s.phase==="discussion"?"Bắt đầu / Tiếp tục":"Tiếp tục","toggleClock","outline",waiting)+btn("Đặt lại giờ","resetClock","outline",waiting)+'</div></div>'}
 function discussion(){return heading('<span class="lettering phase5"><span>Thảo luận</span></span>',"Mọi người có "+s.discussionMinutes+" phút để tìm ra "+s.spyCount+" gián điệp.")+'<section class="panel center"><p class="tag" style="text-align:center">ĐỒNG HỒ THẢO LUẬN</p>'+timer()+'<div class="hint">Dựa trên lịch sử hỏi đáp và lượt chất vấn để tranh luận. Quản trò không công bố từ khóa.</div><div class="row">'+btn("Xem / ẩn lịch sử","history","outline")+btn("Kết thúc · Bình chọn →","goVote")+'</div><div id="hist" class="hidden">'+ledger()+'</div></section>'}
 function vote(){return heading('<span class="lettering phase6"><span>Ai là gián điệp?</span></span>',"Chọn đúng "+s.spyCount+" người mà nhóm nghi ngờ.")+'<section class="panel"><p class="tag">ĐÃ CHỌN '+s.votes.length+" / "+s.spyCount+"</p>"+persons(s.names.map((_,i)=>i),s.votes,"toggleVote")+'<p class="hint">Nghi phạm: '+(s.votes.length?s.votes.map(i=>escapeHTML(s.names[i])).join(", "):"Chưa chọn")+'</p><div class="row">'+btn("← Thảo luận","backDiscussion","outline")+btn("Khóa bình chọn · Công bố →","goResult","primary",s.votes.length!==s.spyCount)+'</div></section>'+'<details class="panel"><summary>Xem lại ván chơi</summary>'+ledger()+'</details>'}
-function render(){const renderers={setup,rules,roles:()=>s.distributing?distribution():roles(),round,probe,discussion,vote,result};node("app").innerHTML=renderers[s.phase]();node("phaseBadge").textContent=s.distributing?"GỬI VAI TRÒ":labels[s.phase];showTime();
+function render(){
+  const renderers={setup,rules,roles:()=>s.distributing?distribution():roles(),round,probe,discussion,vote,result};node("app").innerHTML=renderers[s.phase]();const guide=document.querySelector(".video-guide");
+  if(guide)guide.addEventListener("toggle",()=>{if(!guide.open)guide.querySelector("video").pause()});
+  node("phaseBadge").textContent=s.distributing?"GỬI VAI TRÒ":labels[s.phase];showTime();
   const scroller=document.querySelector(".desk .scroll");
   if(scroller)scroller.scrollTop=scroller.scrollHeight;
 }

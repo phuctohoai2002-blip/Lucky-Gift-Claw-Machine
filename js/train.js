@@ -301,12 +301,12 @@ Object.assign(pages,{
  knives:()=>reveal('Khoang số 13',`Từng người khoác áo choàng đen, đi qua cùng một hành lang và bước vào cùng một căn phòng.<p>Có người ra tay trong căm phẫn. Có người run rẩy đến mức gần như không cầm nổi dao. Có người bước vào khi ông Thành đã trút hơi thở cuối cùng.</p>
  <p>Vì vậy các vết thương khác nhau cả về hướng và độ sâu. Nhân viên phục vụ khai đúng sự thật. Ông chỉ không ở đó đủ lâu để thấy những người còn lại.</p><b>Không ai biết nhát dao nào đã kết liễu mạng sống của ông Thành. Nhưng mỗi người đều góp một nhát dao vào bản án năm ấy.</b>`,'guest'),
  guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · 20:50 · Phát hành theo yêu cầu của Giám đốc Đường sắt.</section>
- <p>Một chỗ trống do khách không đến. Một cuộc gặp gỡ tình cờ tại sân ga. Và một lời mời vào phút cuối.</p>
+ <p>Họ đã cố tình đặt hết chỗ trên toa tàu để không ai ngoài cuộc có thể đi cùng. Nhưng một vị trí trống không ngờ tới lại vô tình trở thành cơ hội để Thanh tra bước lên tàu.</p>
  <p>Thưa Thanh tra, ông đã đúng về một điều. Trên chuyến tàu này thực sự có một người nằm ngoài kế hoạch. Một người đã vô tình bước vào cuộc trả thù kéo dài suốt mười hai năm.</p><h2>Người đó chính là ông.</h2>`,'result','Mở hồ sơ →'),
- result:()=>`<div class="card center">${tag('Hồ sơ 2412 · '+s.votes.length+'/'+n()+' thủ phạm bị phát hiện')}<h1>${all()?'Thanh tra chiến thắng':'Phe hành khách chiến thắng'}</h1>
+ result:()=>`<div class="card center">${tag('Hồ sơ 2412 · '+s.votes.length+'/'+n()+' thủ phạm bị phát hiện')}<h1>${all()?'Thanh tra chiến thắng':'Kẻ giết người chiến thắng'}</h1>
  <p>Thưa Thanh tra, trong số những người tham gia cuộc thẩm vấn đêm nay, ông là người vô tội duy nhất.</p>
  <div class="person" style="justify-content:center">${person(s.chief)}<span class="stamp good">VÔ TỘI</span></div><hr>
- <div class="seats">${pax().map((i,j)=>`<div class="card">${person(i)}<p class="stamp" style="--delay:${j*.12}s">ĐỒNG PHẠM</p><br>${s.votes.includes(i)?'Bị phát hiện':'Trốn thoát · Thắng cá nhân'}</div>`).join('')}</div>
+ <div class="seats">${pax().map((i,j)=>`<div class="card">${person(i)}<p class="stamp" style="--delay:${j*.12}s">ĐỒNG PHẠM</p><br>${s.votes.includes(i)?'Bị phát hiện':'Trốn thoát'}</div>`).join('')}</div>
  ${next('ending','Tiếp tục →')}</div>`,
  ending:()=>frame('Quyết định cuối cùng','00:00 · 25/12/1934',`Tiếng chuông Giáng sinh vang lên. Tàu đang tiến vào ga. Cảnh sát địa phương đã có mặt. Trước mặt Thanh tra là một tờ biên bản còn bỏ trống.
  <p>Mười hai năm trước, những người này từng đặt niềm tin vào pháp luật. Và pháp luật đã khiến họ thất vọng.</p>

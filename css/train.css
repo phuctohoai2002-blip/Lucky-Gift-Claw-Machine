@@ -241,3 +241,25 @@ body[data-page=setup] .art:after{border-radius:9px}
  .discovery:not(.skipped) .skip{animation:hideDark 19s forwards}
  @keyframes hideDark{0%,54%,88%,96%{visibility:visible}55%,87%,97%,100%{visibility:hidden}}
 }
+
+/* Full-screen station lobby */
+.mast{width:100%;max-width:none;padding:15px 5vw;justify-content:space-between;background:#091519ed;gap:8px}
+.mast .brand{font:clamp(27px,2.6vw,39px)/1.15 Pica;color:#ffe5ad;padding:0}
+.mast nav{display:flex;align-items:center;margin:0;gap:0}
+.mast nav>*{font:18px Type;color:#fff0cb;padding:4px 1.4vw;border-radius:0}
+.mast nav>*+*{border-left:1px solid #c8a168}
+.mast nav>*:last-child{padding-right:0}
+body[data-page=setup]{min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(0deg,#041115d9,transparent 54%,#04111522),url('../assets/night.webp') 48% center/cover no-repeat}
+body[data-page=setup] main{width:100%;flex:1;display:grid;align-items:end;padding:40px 5vw 12svh}
+#setup{display:grid;justify-items:center;gap:18px}
+#setup .upload{display:flex;align-items:center;gap:14px;font:700 clamp(21px,2vw,28px) Type;border:2px solid #ffe2a6;padding:18px clamp(24px,4vw,52px);box-shadow:0 5px #985827,0 8px 36px #0009;background:linear-gradient(#ffe1a0,#ffba54);color:#221506}
+#setup .upload:hover{filter:brightness(1.12)}
+#setup a,#notice:not(:empty){background:#091215ed;color:#fff0ca;border-radius:6px;max-width:540px;text-align:center;padding:9px 18px;text-underline-offset:4px}
+#notice:empty{display:none}
+#controls:not([hidden]){width:min(94%,1240px);margin:auto;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:18px 0 32px}
+@media(max-width:760px){
+ .mast{justify-content:center;gap:12px}
+ .mast nav>*{font-size:16px;padding:4px 10px}
+ body[data-page=setup]{background-position:37% center}
+}
+@media(max-width:480px){.mast nav{flex-wrap:nowrap;justify-content:center;width:100%}.mast nav>*{flex:none;white-space:nowrap;font-size:clamp(13px,3.9vw,16px);padding-inline:2vw}}

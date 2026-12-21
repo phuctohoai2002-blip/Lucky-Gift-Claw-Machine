@@ -11,9 +11,7 @@ const quote=t=>`<div class="talk">
  <figure>${s.gender?.[s.chief]==="F"?'<span class="actor passenger detective"></span>':'<img src="assets/inspector.webp" alt="">'}<figcaption>Thanh tra<br><strong>${name(s.chief)}</strong></figcaption></figure>
  <div class="speech">${t}</div></div>`;
 const face=i=>`<span class="actor" aria-hidden="true" style="--x:${i%3*50}%;--y:${Math.floor(i/3)%3*50}%"></span>`;
-const art=(title,kicker,hall=false)=>`<aside class="art ${hall?'hall':''}"><div>${tag(kicker)}<h1>${title}</h1></div></aside>`;
-const frame=(title,kicker,body,hall=true)=>s.page==="setup"?`<section class="frame">${art(title,kicker,hall)}<div class="copy">${body}</div></section>`:
- `<section class="story ${s.page}">${tag(kicker)}<h1>${title}</h1>${body}</section>`;
+const frame=(title,kicker,body)=>`<section class="story ${s.page}">${tag(kicker)}<h1>${title}</h1>${body}</section>`;
 function avatar(i){
  const gender=s.gender?.[i]||'M';
  const rank=Array.from({length:i},(_,j)=>s.gender?.[j]||'M').filter(x=>x===gender).length;
@@ -30,38 +28,19 @@ const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 let s=read(KEY)||{page:'setup'};
 
 function setup(){
- return frame('Chuyến tàu<br>Dạ Hành','Hà Nội · Đêm Giáng sinh 1934',`
- ${tag('Hồ sơ mật / 01')}<h2>Thiết lập chuyến đi</h2>
- <form id="setup">
- <div class="import"><label class="upload">↑ Nhập file Excel<input id="xlsx" type="file" accept=".xlsx"></label><a href="mau-da-hanh.xlsx" download>Tải mẫu .xlsx ↓</a></div>
- <p id="notice" role="status">Điền tên, giới tính và quyền làm Thanh tra. Hai ô thời gian ở dòng đầu áp dụng cho cả ván.</p>
- <label>Danh sách người chơi, gồm cả Thanh tra
- <textarea id="names" rows="5" required placeholder="Mỗi dòng một tên">${esc(s.names?.join('\n')||'')}</textarea></label>
- <fieldset><legend>Ứng viên Thanh tra</legend><small>Đánh dấu những người có thể làm Thanh tra. Khi phát vé, hệ thống bốc ngẫu nhiên một người trong nhóm.</small><div id="pool"></div></fieldset>
- <label>Mật hiệu chung<input id="word" type="password" maxlength="48" required autocomplete="off" placeholder="Chỉ người vận hành nhập"></label>
- <div class="row"><label>Phút / lượt hỏi<input id="secs" type="number" min="0.1" max="30" step="any" value="${(s.secs||60)/60}" required></label>
- <label>Phút thảo luận<input id="mins" type="number" min="1" max="60" step="any" value="${s.mins||5}" required></label></div>
- <small>3–30 người · Thiết lập riêng trước khi chiếu màn hình.</small>
- <nav><button class="main">Phát vé tàu →</button></nav></form>`,false);
+ return `<section id="setup" aria-label="Thiết lập chuyến đi">
+ <label class="upload"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>Nhập file Excel<input id="xlsx" type="file" accept=".xlsx"></label>
+ <a href="mau-da-hanh.xlsx?v=2" download="mau-da-hanh.xlsx">Tải file mẫu ↓</a>
+ <div id="notice" role="status"></div></section>`;
 }
-const names=()=>$('names').value.normalize().split('\n').map(x=>x.trim()).filter(Boolean);
-function refreshChief(initial=false){
- const choices=new Map();
- if(initial)s.names?.forEach((v,i)=>choices.set(v,[s.gender?.[i],s.pool?.includes(v)]));
- else $('pool').querySelectorAll('input').forEach(el=>choices.set(el.value,[el.parentElement.querySelector('select').value,el.checked]));
- $('pool').innerHTML=names().map((v,i)=>{
- const [gender,chosen]=choices.get(v)||[];
- return `<div class="candidate"><input type="checkbox" aria-label="Thanh tra ${esc(v)}" value="${esc(v)}" data-seat="${i}" ${chosen?'checked':''}><span>${esc(v)}</span>
- <select aria-label="Giới tính ${esc(v)}"><option value="M">Nam</option><option value="F" ${gender==='F'?'selected':''}>Nữ</option></select></div>`;
- }).join('')||'<small>Nhập tên để chọn ứng viên.</small>';
-}
+const passwords=['Ánh trăng','Hải đăng','Đồng hồ','Dòng sông','Chim én','Cà phê','Kim cương','Sa mạc','Hoa hồng','Cầu vồng','Đại dương','Bão tuyết','Hoàng hôn','Lá thư','Ngọn nến','Mùa thu'];
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').replace(/[^a-z0-9]/g,'');
 async function importSheet(file){
  if(!file)return;
  const notice=$('notice'),form=$('setup');
  try{
  if(file.size>3000000||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Chọn file .xlsx dưới 3 MB.');
- notice.textContent='Đang đọc danh sách…';
+ $('xlsx').disabled=true;notice.textContent='Đang đọc danh sách…';
  const rows=await readXlsxFile(file);
  if(!form.isConnected)return;
  const head=(rows.shift()||[]).map(norm);
@@ -81,22 +60,15 @@ async function importSheet(file){
  if(list.length<3||list.length>30||!pool.length)throw Error('Cần 3–30 người và ít nhất một ứng viên Thanh tra.');
  const [q,d]=times.map(x=>[...x][0]);
  if(times.some(x=>x.size!==1)||!(q>=.1&&q<=30&&d>=1&&d<=60))throw Error('Nhập một thời lượng chung mỗi cột. Lượt hỏi 0,1–30 phút, thảo luận 1–60 phút.');
- Object.assign(s,{names:list,gender,pool});
- $('names').value=list.join('\n');refreshChief(true);
- $('secs').value=q;$('mins').value=d;
- notice.textContent=`Đã nhập ${list.length} người · ${pool.length} ứng viên. Kiểm tra danh sách rồi nhập mật hiệu.`;
+ const col=head.findIndex(x=>/mathieu|tukhoa|keyword/.test(x));
+ const words=new Set(rows.map(row=>String(row[col]??'').trim().normalize()).filter(Boolean));
+ const word=[...words][0]||passwords[Math.floor(Math.random()*passwords.length)];
+ if(words.size>1||word.length>48)throw Error('Nhập một mật hiệu chung ở F2, tối đa 48 ký tự.');
+ const chief=list.indexOf(pool[Math.floor(Math.random()*pool.length)]);
+ s={names:list,chief,gender,pool,word,secs:Math.round(q*60),mins:d,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
+ trail=[{page:'setup'}];go('tickets');
  }catch(e){notice.textContent='Chưa nhập được. '+e.message}
-}
-function begin(e){
- e.preventDefault();
- const list=names(),word=$('word').value.trim().normalize();
- if(list.length<3||list.length>30||new Set(list.map(x=>x.toLowerCase())).size!==list.length||list.some(x=>x.length>24)||!word)
- return alert('Nhập mật hiệu và 3–30 tên khác nhau, mỗi tên tối đa 24 ký tự.');
- const seats=Array.from($('pool').querySelectorAll('input:checked'),el=>+el.dataset.seat);
- if(!seats.length)return alert('Chọn nhóm ứng viên Thanh tra trước khi phát vé.');
- const chief=seats[Math.floor(Math.random()*seats.length)];
- s={names:list,chief,gender:Array.from($('pool').querySelectorAll('select'),x=>x.value),pool:seats.map(i=>list[i]),word,secs:Math.round(+$('secs').value*60),mins:+$('mins').value,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
- trail=[{...s,page:'setup'}];go('tickets');
+ finally{if(form.isConnected) $('xlsx').disabled=false}
 }
 // Self-contained QR for a static host. No server or remote QR service.
 function link(){
@@ -356,20 +328,32 @@ function render(){
  if(beats)beats.addEventListener('animationstart',e=>{
  if(e.animationName==='uncover')cue('crime');
  });
- if(s.page==='setup'){refreshChief(true);$('word').value=s.word||'';$('setup').onsubmit=begin}
+ $('controls').hidden=s.page==='setup';
  if(s.page==='tickets')drawQR();
 }
 if(location.hash.startsWith('#ticket=')){phone();return}
 $('back').onclick=rewind;
+$('rulesBtn').onclick=()=>{
+ const viewer=$('viewer');
+ viewer.querySelector('section').innerHTML=`<article class="document paper">
+ <h2>Luật chơi</h2>
+ <h3>1. Nhận vé</h3><p>Quét mã QR, nhập số thứ tự và xác nhận tên. Đọc kỹ thông tin riêng. Giữ kín mật hiệu và nội dung nhận được.</p>
+ <h3>2. Thẩm vấn A/B</h3><p>Thanh tra mở đầu, chọn một hành khách và đưa ra hai phương án. Người trả lời chọn A hoặc B, sau đó hỏi một người chưa trả lời. Người cuối cùng hỏi lại Thanh tra. Mỗi người hỏi và trả lời một lần.</p>
+ <p>Đồng hồ chạy khi chọn người trả lời. Không đọc thẳng mật hiệu. Hành khách cần chứng minh mình là khách mời hợp lệ và cùng Thanh tra tìm gián điệp.</p>
+ <h3>3. Thảo luận</h3><p>Xem lại vật chứng và biên bản. Đối chiếu lời khai, nêu nghi vấn và bảo vệ mình trước khi hết giờ.</p>
+ <h3>4. Phán quyết</h3><p>Thanh tra chọn những người mình nghi ngờ và trình bày suy luận. Thanh tra thắng nếu tìm đủ thủ phạm. Chỉ cần một thủ phạm lọt lưới, phe hành khách thắng.</p>
+ </article>`;
+ viewer.showModal();viewer.scrollTop=0;
+};
 $('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').close()};
 $('sound').onclick=()=>{
  if(!window.AudioContext)return alert('Trình duyệt không hỗ trợ âm thanh.');
  audio??=new AudioContext();audio.resume();audible=!audible;
  $('sound').textContent=audible?'Tắt tiếng':'Bật tiếng';cue('invite');
 };
-$('restart').onclick=()=>{if(confirm('Xóa ván hiện tại và về phòng chờ?')){trail=[];s={page:'setup'};render()}};
+$('restart').onclick=()=>{if(s.page!=='setup'&&confirm('Kết thúc ván hiện tại và nhập file mới?')){trail=[];s={page:'setup'};render()}};
 app.oninput=e=>{
- if(e.target.id==='names')refreshChief();
+
  if(/^opt[01]$/.test(e.target.id)){s.draft[+e.target.id.at(-1)]=e.target.value;save()}
 };
 app.onchange=e=>{

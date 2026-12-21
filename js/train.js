@@ -192,7 +192,7 @@ const pages={
  clue3:()=>`${tag('Vật chứng 03 · Bản sao do trưởng tàu cung cấp')}${documentView(3)}${next('debate','Tiếp tục thảo luận →')}`,
  round:question,
  debate:()=>`<div class="grid"><section class="card"><h2>Thảo luận</h2>${clock()}${quote('Nếu có bất kỳ điều gì muốn giải thích, hoặc bất kỳ ai mà các vị nghi ngờ, đây là lúc để lên tiếng.')}Hành khách có quyền tranh luận và bảo vệ bản thân. Thanh tra tự do đặt câu hỏi và điều phối cuộc thảo luận.${next(s.seen===3?'vote':'clue3',s.seen===3?'Đưa ra phán quyết →':'Mở vật chứng cuối →')}</section>${archive()}</div>`,
- vote:()=>`<div class="grid"><section class="card">${tag('Phán quyết · '+name(s.chief))}<h2>Ai liên quan đến cái chết của Trịnh Đức Thành?</h2>${quote('Tôi sẽ trình bày kết luận của mình về những gì đã xảy ra tại khoang số 13.')}<p>Chọn các nghi phạm và giải thích suy luận trước khi xác nhận.</p><div class="seats">${pax().map(i=>btn(person(i),'vote:'+i,s.votes.includes(i)?'chosen':'')).join('')}</div><nav>${btn('Xác nhận phán quyết','lock','main',!s.votes.length)}</nav></section>${archive()}</div>`
+ vote:()=>`<div class="grid"><section class="card">${tag('Phán quyết · '+name(s.chief))}<h2>Ai liên quan đến cái chết của Trịnh Đức Thành?</h2>${quote('Không còn thời gian nữa, mọi người hãy đưa ra lựa chọn và lời cuối cùng sẽ do tôi quyết định')}<p>Chọn các nghi phạm và giải thích suy luận trước khi xác nhận.</p><div class="seats">${pax().map(i=>btn(person(i),'vote:'+i,s.votes.includes(i)?'chosen':'')).join('')}</div><nav>${btn('Xác nhận phán quyết','lock','main',!s.votes.length)}</nav></section>${archive()}</div>`
 };
 
 

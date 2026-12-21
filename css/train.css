@@ -59,3 +59,122 @@ details{margin-top:12px;padding:14px}summary{cursor:pointer;color:var(--gold)}
 .stamp{animation:stamp .38s backwards;animation-delay:var(--delay)}
 @keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-12deg)}to{opacity:1}}
 }
+
+/* Cast and dialogue */
+fieldset{min-width:0;border:1px dashed var(--line);margin:0 0 18px}
+legend{color:var(--gold)}
+#pool,.party,.files{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#pool label{display:flex;align-items:center;gap:7px;border-radius:6px;padding:6px 10px;background:#0c191c;margin:0;cursor:pointer}
+#pool input{width:17px;height:17px;accent-color:#b03f28;margin:0}
+#pool label:has(:checked){box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.actor{display:inline-block;width:49px;aspect-ratio:1;flex:none;background:url('../assets/cast.webp') var(--x) var(--y)/300% 300%;border:3px solid #060b0d;border-radius:6px;vertical-align:middle}
+.party{margin-top:34px}
+.party .actor{width:72px;border-radius:50%;margin-right:-16px}
+.talk{display:flex;gap:19px;align-items:center;margin:22px auto;max-width:960px}
+figure{flex:0 0 clamp(110px,11vw,180px);margin:0;text-align:center;min-width:0}
+figure img{display:block;width:100%}
+figcaption{padding:6px;background:#11191a;border:2px solid black;font-size:16px;border-radius:4px}
+.speech{position:relative;color:#171a19;background:#fff0cc;border:4px solid #070908;border-radius:25px;padding:20px;box-shadow:3px 5px #080d0d;line-height:1.43;min-width:0}
+.speech:before,.speech:after{content:"";position:absolute;right:100%;top:43%;border:16px solid transparent;border-right:24px solid #070908}
+.speech:after{margin-right:-7px;border-right-color:#fff0cc}
+.story{max-width:820px;margin:3vh auto;padding:clamp(20px,5vw,60px);background:#162628;border:1px solid var(--line);outline:1px solid #675d48;outline-offset:-9px;line-height:1.6;font-size:clamp(19px,2vw,23px)}
+.story h1{font-size:clamp(38px,5vw,64px)}
+.corridor{height:240px;background:url('../assets/hall.webp') center 50%/cover;border:4px solid #070809;margin-top:12px}
+/* Stationery */
+.document,.boarding,.note{position:relative;background-color:#f2e4c3;background-image:radial-gradient(ellipse at 12% 94%,#b479342e,transparent 32%),repeating-linear-gradient(94deg,#4b342206 0 1px,transparent 1px 4px);border:1px solid #c5a670;box-shadow:0 9px 18px #0004;border-radius:2px}
+.document{padding:clamp(22px,3.5vw,48px);max-width:860px;margin:22px auto;display:flow-root;overflow-wrap:anywhere}
+.invitation{text-align:center;outline:5px double #977345;outline-offset:-13px}
+.invitation .actor{display:block;width:88px;margin:0 auto 8px;border-radius:50%;box-shadow:0 0 0 3px #957549}
+.note{padding:20px;transform:rotate(-.6deg);margin:18px 0}
+.boarding{border-block:10px double #976334}
+.boarding hr{border-top:3px dotted var(--line)}
+.note:after{content:'✦';position:absolute;top:-14px;right:13px;border-radius:50%;background:#9c2b20;border:5px double #671510;color:#e8bc88;text-align:center;width:32px;line-height:32px}
+.photo{padding:8px 8px 22px;background:#fff8e7;float:right;width:50%;transform:rotate(3deg);margin:5px 0 20px 22px;box-shadow:0 5px 10px #0004}
+.photo img{width:100%;display:block}
+.doc0:before,.doc1:before{display:block;padding-bottom:10px;margin-bottom:18px;border-bottom:3px double var(--line);font-size:16px;letter-spacing:2px}
+.doc0:before{content:'MẬT   /   HỒ SƠ 2412   ·   TOA HẠNG NHẤT'}
+.doc1:before{content:'BIÊN BẢN LỜI KHAI   /   01'}
+.doc1 .actor{width:92px;float:right;margin:0 0 10px 14px;border:5px solid #fff8e8;box-shadow:0 4px 7px #0004;transform:rotate(4deg)}
+.doc1,.petition{background-image:repeating-linear-gradient(transparent 0 27px,#39788025 27px 28px);line-height:28px}
+.clippings{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.news{color:#261f14;background-color:#ded2af;transform:rotate(-.6deg)}
+.news .tag{font:clamp(26px,3vw,38px)/1.2 Pica;text-align:center;color:#271f19;text-transform:none;letter-spacing:0;border-block:4px double;padding:8px}
+.news h3{margin:17px 0;color:#2b241e}
+.news small{display:block;font:26px Pica;color:#7e271c;transform:rotate(-2deg)}
+.petition h3{text-align:center;padding-bottom:12px}
+.ink{height:41px;margin-top:20px;filter:blur(4px);background:radial-gradient(ellipse,#3a2a1ba1,transparent 70%) 0 0/30% 100%,repeating-linear-gradient(117deg,transparent 0 9px,#37302a88 10px 12px)}
+.doc3{border-left:12px solid #70251a}
+.doc3 th,.doc3 td{border:1px solid #766346;padding:10px;font-size:clamp(15px,2vw,19px)}
+.doc3 th{background:#443923;color:#ffedcd}
+/* Interrogation ledger */
+.archive{padding:22px}
+.files button{font-size:16px;padding:7px 10px;background:#e2cfaa;color:#281d15;border:2px solid #0a1011;box-shadow:1px 2px #080f11}
+.files button:before{content:'▤ ';color:#8e3221}
+.bookhead,.pair,.options{display:flex;align-items:center;gap:10px}
+.bookhead{justify-content:space-between;margin:20px 0 12px}
+.bookhead small{white-space:nowrap}
+.records{max-height:53vh;overflow:auto}
+.entry{padding:15px 4px;border-top:1px solid #57625b}
+.pair{flex-wrap:wrap;margin-bottom:10px}
+.pair strong{color:var(--cream)}
+.options{align-items:stretch}
+.options div{flex:1;min-width:0;background:#0b191d;border-radius:5px;padding:9px 11px;color:#c8c8be;border:1px solid transparent}
+.options .picked{border-color:#6ebda6;background:#1b4540;color:#e8fff6}
+.options small{display:inline-block;border-radius:4px;background:#0004;padding:1px 6px}
+.options b{color:#7ce1c8}
+dialog{max-height:90dvh;width:min(96%,1040px);background:#172728;color:#fff2d4;border:1px solid var(--line);padding:0 18px 8px;overscroll-behavior:contain;overflow-wrap:anywhere}
+dialog::backdrop{background:#03070ac9;backdrop-filter:blur(5px)}
+dialog form{position:sticky;top:0;z-index:3;text-align:right;padding:8px 0;background:#172728}
+body:has(dialog[open]){overflow:hidden}
+/* The discovery sequence */
+.discovery{position:relative}
+.beats{position:relative;height:clamp(330px,52vh,580px);isolation:isolate;background:#080e10;overflow:hidden}
+.beats>div{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;padding:20px;text-align:center;font-size:clamp(21px,2.3vw,32px);background:#080e10}
+.beats p{margin:8px 0}
+.before span,.shock{color:var(--gold)}
+.shock{font:clamp(38px,4vw,58px) Pica!important}
+.shock p{font:clamp(20px,2.4vw,30px) Type}
+.bodyshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%}
+.bodyshot h2{position:absolute;bottom:0;margin:0;width:100%;padding:75px 20px 23px;background:linear-gradient(transparent,#04090ce8);color:#fff4da;font-size:clamp(26px,3.5vw,48px)}
+.arrival nav{justify-content:center}
+.arrival .talk{margin:14px auto}
+.skip{position:absolute;right:10px;top:10px;font-size:15px}
+.skipped .skip{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .story,.document,dialog[open]{animation:enter .45s both}
+ .party>span,.speech{animation:enter .4s var(--delay,0s) backwards}
+ figure img{animation:breathe 4s ease-in-out infinite alternate;transform-origin:bottom center}
+ @keyframes breathe{to{transform:rotate(-1deg) scale(1.025)}}
+ .discovery:not(.skipped) .before p,.discovery:not(.skipped) .shock p,.discovery:not(.skipped) .bodyshot h2,.discovery:not(.skipped) .arrival{animation:lineIn .8s backwards}
+ .discovery:not(.skipped) .before p:nth-of-type(1){animation-delay:.6s}
+ .discovery:not(.skipped) .before p:nth-of-type(2){animation-delay:2.4s}
+ .discovery:not(.skipped) .before p:nth-of-type(3){animation-delay:4.1s}
+ .discovery:not(.skipped) .shock{animation:lineIn .5s 6.6s backwards}
+ .discovery:not(.skipped) .shock p:first-child{animation-delay:7.4s}
+ .discovery:not(.skipped) .shock p:last-child{animation-delay:8.6s}
+ .discovery:not(.skipped) .bodyshot{animation:uncover 1s 10.7s backwards}
+ .discovery:not(.skipped) .bodyshot h2{animation-delay:11.5s}
+ .discovery:not(.skipped) .arrival{animation-delay:13s}
+ .discovery:not(.skipped) .skip{animation:vanish .1s 13s forwards}
+ @keyframes vanish{to{visibility:hidden}}
+ @keyframes uncover{from{visibility:hidden;opacity:0}30%{filter:brightness(1.5)}}
+ @keyframes lineIn{from{visibility:hidden;opacity:0;transform:translateY(6px)}to{visibility:visible;opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.skip{display:none}}
+@media(max-width:600px){
+ .clippings{grid-template-columns:1fr;gap:0}
+ .talk{flex-direction:column;gap:17px}
+ figure{display:flex;align-items:end;flex-basis:auto;align-self:start}
+ figure img{width:90px}
+ .speech{padding:15px}
+ .speech:before,.speech:after{right:auto;left:18px;top:auto;bottom:100%;border:13px solid transparent;border-bottom:19px solid black}
+ .speech:after{margin-bottom:-6px;border-bottom-color:#fff0cc}
+ .photo{float:none;width:95%;margin:8px auto 30px}
+ .archive{padding:14px}
+ .doc3{padding:12px}
+ .doc3 th,.doc3 td{padding:6px 3px}
+ dialog{padding-inline:8px}
+ .doc1 .actor{width:67px}
+ .news{transform:none}
+ .bookhead h3{font-size:26px}
+}

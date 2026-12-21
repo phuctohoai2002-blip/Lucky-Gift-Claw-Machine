@@ -7,10 +7,14 @@ const num=n=>String(n).padStart(2,'0');
 const btn=(label,a,css='',off=false)=>`<button data-do="${a}" class="${css}" ${off?'disabled':''}>${label}</button>`;
 const tag=t=>`<div class="tag">${t}</div>`;
 const next=(to,label='Tiếp tục →')=>`<nav>${btn(label,'go:'+to,'main')}</nav>`;
-const quote=t=>`<hr>${tag('Thanh tra đọc thành tiếng')}<p>“${t}”</p>`;
+const quote=t=>`<div class="talk">
+ <figure><img src="assets/inspector.webp" alt=""><figcaption>Thanh tra<br><strong>${name(s.chief)}</strong></figcaption></figure>
+ <div class="speech">${t}</div></div>`;
+const face=i=>`<span class="actor" aria-hidden="true" style="--x:${i%3*50}%;--y:${Math.floor(i/3)%3*50}%"></span>`;
 const art=(title,kicker,hall=false)=>`<aside class="art ${hall?'hall':''}"><div>${tag(kicker)}<h1>${title}</h1></div></aside>`;
-const frame=(title,kicker,body,hall=true)=>`<section class="frame">${art(title,kicker,hall)}<div class="copy">${body}</div></section>`;
-const person=i=>`<div class="person">${portrait(i)}<span>${name(i)}</span></div>`;
+const frame=(title,kicker,body,hall=true)=>s.page==="setup"?`<section class="frame">${art(title,kicker,hall)}<div class="copy">${body}</div></section>`:
+ `<section class="story ${s.page}">${tag(kicker)}<h1>${title}</h1>${body}</section>`;
+const person=i=>`<div class="person">${face([0,1,3,4,5,6,7][i%7])}<span>${name(i)}</span></div>`;
 const name=i=>esc(s.names[i]);
 const pax=()=>s.names.map((_,i)=>i).filter(i=>i!==s.chief);
 const n=()=>s.names.length-1;
@@ -18,31 +22,34 @@ const key=()=>esc(s.word);
 const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 let s=read(KEY)||{page:'setup'};
+if(s.page==='probe'){s.page='clue2';s.until=0}
 function setup(){
  return frame('Chuyến tàu<br>Dạ Hành','Hà Nội · Đêm Giáng sinh 1934',`
  ${tag('Hồ sơ mật / 01')}<h2>Thiết lập chuyến đi</h2>
  <form id="setup">
  <label>Danh sách người chơi, gồm cả Thanh tra
  <textarea id="names" rows="5" required placeholder="Mỗi dòng một tên">${esc(s.names?.join('\n')||'')}</textarea></label>
- <label>Thanh tra trưởng<select id="chief"></select></label>
+ <fieldset><legend>Ứng viên Thanh tra</legend><small>Đánh dấu những người có thể làm Thanh tra. Khi phát vé, hệ thống bốc ngẫu nhiên một người trong nhóm.</small><div id="pool"></div></fieldset>
  <label>Mật hiệu chung<input id="word" type="password" maxlength="48" required autocomplete="off" placeholder="Chỉ người vận hành nhập"></label>
  <div class="row"><label>Giây / lượt<input id="secs" type="number" min="10" max="180" value="${s.secs||60}" required></label>
  <label>Phút thảo luận<input id="mins" type="number" min="1" max="15" value="${s.mins||5}" required></label></div>
- <small>3–30 người · Chọn Thanh tra trước khi chia sẻ màn hình.</small>
+ <small>3–30 người · Thiết lập riêng trước khi chiếu màn hình.</small>
  <nav><button class="main">Phát vé tàu →</button></nav></form>`,false);
 }
 const names=()=>$('names').value.normalize().split('\n').map(x=>x.trim()).filter(Boolean);
-function refreshChief(){
- const i=$('chief').value;
- $('chief').innerHTML=names().map((v,j)=>`<option value="${j}">${esc(v)}</option>`).join('');
- if(i && +i<names().length)$('chief').value=i;
+function refreshChief(initial=false){
+ const chosen=initial?(s.pool||[]):Array.from($('pool').querySelectorAll('input:checked'),el=>el.value);
+ $('pool').innerHTML=names().map((v,i)=>`<label><input type="checkbox" value="${esc(v)}" data-seat="${i}" ${chosen.includes(v)?'checked':''}>${esc(v)}</label>`).join('')||'<small>Nhập tên để chọn ứng viên.</small>';
 }
 function begin(e){
  e.preventDefault();
  const list=names(),word=$('word').value.trim().normalize();
  if(list.length<3||list.length>30||new Set(list.map(x=>x.toLowerCase())).size!==list.length||list.some(x=>x.length>24)||!word)
  return alert('Nhập mật hiệu và 3–30 tên khác nhau, mỗi tên tối đa 24 ký tự.');
- s={names:list,chief:+$('chief').value,word,secs:+$('secs').value,mins:+$('mins').value,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
+ const seats=Array.from($('pool').querySelectorAll('input:checked'),el=>+el.dataset.seat);
+ if(!seats.length)return alert('Chọn nhóm ứng viên Thanh tra trước khi phát vé.');
+ const chief=seats[Math.floor(Math.random()*seats.length)];
+ s={names:list,chief,pool:seats.map(i=>list[i]),word,secs:+$('secs').value,mins:+$('mins').value,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
  go('tickets');
 }
 // Self-contained QR for a static host. No server or remote QR service.
@@ -74,7 +81,7 @@ function phone(){
  if(!Array.isArray(list)||typeof word!=='string'||!list.every(v=>typeof v==='string')||!Number.isInteger(chief)||!list[chief])throw Error();
  id='ticket-'+game;s={names:list,chief,word};
  }catch{app.textContent='Vé không hợp lệ. Vui lòng quét lại mã.';return}
- const show=body=>app.innerHTML=`<section class="ticket card paper">${tag('Đường sắt Đông Dương · Hạng nhất')}<h2>Vé tàu Dạ Hành</h2>${body}</section>`;
+ const show=body=>app.innerHTML=`<section class="ticket card paper boarding">${tag('Đường sắt Đông Dương · Hạng nhất')}<h2>Vé tàu Dạ Hành</h2>${body}</section>`;
  function pick(){
  show(`<form><label>Số thứ tự trên màn hình<input id="seat" type="number" inputmode="numeric" min="1" max="${s.names.length}" required></label><button class="main">Kiểm tra tên</button></form>`);
  app.querySelector('form').onsubmit=e=>{
@@ -87,7 +94,7 @@ function phone(){
  const chief=i===s.chief;
  show(`${person(i)}<p>Ngày phát hành · ${chief?'24':'17'}/12/1934<br>Mật hiệu · <b>${key()}</b></p>${chief?
  `<small>Cấp lại theo yêu cầu của Giám đốc Đường sắt.</small><hr><h3>Thanh tra trưởng</h3>Bạn đang nghỉ phép và được người bạn cũ là Giám đốc Đường sắt mời lên tàu vào phút cuối. Giữ kín thân phận. Khi có hiệu lệnh, hãy đọc lời Thanh tra trên màn hình chung.`:
- `<hr><h3>Thư đính kèm</h3>${letter}<hr>Giữ kín bí mật. Bạn được phép nói dối để tránh bị tình nghi.`}
+ `<hr><article class="note"><h3>Thư đính kèm</h3>${letter}</article><hr>Giữ kín bí mật. Bạn được phép nói dối để tránh bị tình nghi.`}
  <nav><button class="main" id="hide">Đã hiểu · Cất vé</button></nav>`);
  $('hide').onclick=()=>{show('<p>Đã cất vé. Hãy theo dõi màn hình chung.</p><button id="again">Xem lại vé của tôi</button>');$('again').onclick=()=>ticket(i)};
  }
@@ -121,15 +128,36 @@ const evidence=[
  <tr><td>24/12</td><td>Cấp lại vé dự phòng theo yêu cầu của Giám đốc Đường sắt</td><td>01</td></tr></table>
  <p>Vé có hiệu lực · ${n()+2}<br>Hành khách thực tế · ${n()+2}</p><small>Phòng giao dịch hành khách, ga Hà Nội<br>Xác nhận lúc 20:55 ngày 24/12/1934</small>`
 ];
-const invite=()=>frame('Chuyến tàu<br>Dạ Hành','Ga Hà Nội · 21:00 · 24/12/1934',`
- <p>Đoàn tàu rời ga Hà Nội. Một toa hạng nhất được dành riêng cho những vị khách của Quỹ Bạch Hồng.</p>
- <section class="card paper center">${tag('Quỹ từ thiện Bạch Hồng')}<h2>Đêm Giáng sinh</h2>Trân trọng kính mời quý vị đến dự tiệc trên chuyến tàu Dạ Hành.<hr>
- Khách mời danh dự<h3>Trịnh Đức Thành</h3>Doanh nhân · Nhà tài trợ chính của quỹ<hr>
- 21:00 · Khởi hành<br>21:30 · Tiệc chào mừng<br>22:00 · Phát biểu của khách danh dự<br>23:00 · Kết thúc buổi tiệc</section>${next('midnight')}`,false);
+const invitation=()=>`<article class="paper document invitation">${tag('Quỹ từ thiện Bạch Hồng')}<h2>Đêm Giáng sinh</h2>
+ Trân trọng kính mời quý vị dự tiệc trên chuyến tàu Dạ Hành.<hr>
+ ${face(8)}<small>KHÁCH MỜI DANH DỰ</small><h3>Trịnh Đức Thành</h3>Nhà tài trợ chính của Quỹ Bạch Hồng<hr>
+ 21:00 · Khởi hành<br>21:30 · Tiệc chào mừng<br>22:00 · Phát biểu của khách danh dự<br>23:00 · Kết thúc buổi tiệc</article>`;
+const invite=()=>`<div class="grid"><div class="copy">${tag('Ga Hà Nội · 21:00 · 24/12/1934')}<h1>Chuyến tàu Dạ Hành</h1>
+ Đoàn tàu rời ga Hà Nội. Một toa hạng nhất được dành riêng cho những vị khách của Quỹ Bạch Hồng.
+ <div class="party">${pax().slice(0,7).map((i,j)=>`<span style="--delay:${j*.13}s">${face([0,1,3,4,5,6,7][i%7])}</span>`).join('')}</div>
+ </div>${invitation()}</div>${next('midnight','Kết thúc buổi tiệc →')}`;
+function documentView(i){
+ if(i===4)return invitation();
+ const content=evidence[i]();
+ if(i===2){
+ const [news,petition]=content.split('<hr>');
+ return `<div class="clippings"><article class="paper document news">${news}</article><article class="paper document petition">${petition}<div class="ink"></div></article></div>`;
+ }
+ return `<article class="paper document doc${i}">${i===0?'<div class="photo"><img src="assets/cabin.webp" alt="Hiện trường khoang số 13"></div>':i===1?face(2):''}${content}</article>`;
+}
+const discovery=()=>`<section class="discovery">
+ <div class="beats">
+ <div class="before"><span>23:00 · Sau buổi tiệc</span><p>Các vị khách lần lượt trở về khoang riêng.</p><p>Đèn hành lang được vặn nhỏ.</p><p>Đêm ấy, những lời hứa năm xưa đã được thực hiện.</p></div>
+ <div class="shock">23:40<p>Tiếng ly vỡ.</p><p>Một tiếng hét vang lên từ cuối hành lang.</p></div>
+ <div class="bodyshot"><img src="assets/cabin.webp" alt="Trịnh Đức Thành nằm bất động trong khoang tàu"><h2>Thi thể ông Thành được phát hiện tại khoang số 13.</h2></div>
+ </div>
+ <div class="arrival">${quote(`Xin mọi người bình tĩnh. Tôi là ${name(s.chief)}, Thanh tra trưởng. Tôi sẽ tiếp quản cuộc điều tra cho đến khi đoàn tàu đến ga tiếp theo. Không một ai được phép rời đi.`)}
+ ${next('crime','Kiểm tra hiện trường →')}</div>
+ ${btn('Bỏ qua hiệu ứng','skip','skip')}</section>`;
 const pages={
  setup,tickets,invite,
- midnight:()=>frame('Sau buổi tiệc','23:00 · Toa hạng nhất',`<p>Các vị khách lần lượt trở về khoang riêng. Đèn hành lang được vặn nhỏ.</p><p>Đêm ấy, những lời hứa năm xưa đã được thực hiện.</p><hr>${tag('23:40')}<p>Tiếng ly vỡ. Một tiếng hét vang lên từ cuối hành lang.</p><h3>Một thi thể được phát hiện tại khoang số 13.</h3>${next('crime','Kiểm tra hiện trường →')}`),
- crime:()=>frame('Án mạng','23:40 · Khoang 13',scene+`<hr>Giữa lúc mọi người hoảng loạn, một hành khách bước ra và xuất trình thẻ ngành.<h3>Thanh tra trưởng · ${name(s.chief)}</h3>`+quote(`Xin mọi người bình tĩnh. Tôi là ${name(s.chief)}, Thanh tra trưởng. Tôi sẽ tiếp quản cuộc điều tra cho đến khi đoàn tàu đến ga tiếp theo. Không một ai được phép rời đi.`)+next('rules')),
+ midnight:discovery,
+ crime:()=>`${documentView(0)}${next('rules','Nghe nhận định của Thanh tra →')}`,
  rules:()=>`<div class="grid"><section class="card">${tag('Giả thuyết đầu tiên')}<h2>Xác minh danh tính</h2>
  ${quote('Toa tàu này chỉ dành cho khách mời của Quỹ Bạch Hồng. Tôi nghi ngờ hung thủ đã sử dụng vé giả để tiếp cận ông Thành.<p>Tất cả khách mời chính thức đều nhận được cùng một mật hiệu. Nếu có người sử dụng vé giả, rất có thể mật hiệu của họ khác với chúng ta. Tôi chưa biết có bao nhiêu người liên quan.</p>Hãy lần lượt đặt câu hỏi cho nhau để chứng minh mình biết mật hiệu mà không trực tiếp tiết lộ nó. Tôi sẽ quan sát từng câu hỏi và từng câu trả lời.')}
  </section><section class="card paper"><h3>Quy tắc thẩm vấn</h3>
@@ -138,35 +166,42 @@ const pages={
  <b>Nhiệm vụ của hành khách</b><p>Chứng minh mình là khách mời hợp lệ, tránh bị tình nghi và cùng Thanh tra tìm ra gián điệp.</p>
  <b>Nhiệm vụ của Thanh tra</b><p>Quan sát, thu thập bằng chứng và xác định tất cả những người có liên quan đến cái chết của Trịnh Đức Thành.</p>
  <small>Mọi giả thuyết đều có thể thay đổi khi xuất hiện bằng chứng mới.</small>${next('round','Bắt đầu thẩm vấn →')}</section></div>`,
- clue1:()=>frame('Lời khai','Vật chứng 01',evidence[1]()+quote('Hai người mặc trang phục giống nhau cùng xuất hiện tại một địa điểm trong khoảng thời gian xảy ra án mạng… Xin mời các vị tiếp tục.')+next('round','Tiếp tục thẩm vấn →')),
- clue2:()=>`<div class="grid"><section class="card">${tag('Vật chứng 02')}<h2>Quá khứ bị chôn vùi</h2>Trong chiếc cặp da dưới gầm giường nạn nhân có những tài liệu đã được lưu giữ suốt mười hai năm.
- ${quote('Mười hai năm trước, cũng vào đúng ngày này… Có lẽ cái chết của ông Thành bắt nguồn từ một chuyện xa xưa hơn chúng ta tưởng. Liệu có ai trong số các vị từng quen biết An Nhiên?')}
- ${next('probe','Chuyển sang chất vấn →')}</section><section class="card paper">${evidence[2]()}</section></div>`,
- clue3:()=>frame('Sổ đăng ký','Vật chứng 03',`<p>Trưởng tàu vừa cung cấp bản sao sổ đăng ký vé trước giờ khởi hành.</p><section class="card paper">${evidence[3]()}</section>`+next('debate','Tiếp tục thảo luận →')),
- round:()=>question(false),probe:()=>question(true),
+ clue1:()=>`<div class="grid"><section class="copy">${tag('Vật chứng 01 · Lời khai')}<div class="corridor"></div>
+ ${quote('Hai người mặc trang phục giống nhau cùng xuất hiện tại một địa điểm trong khoảng thời gian xảy ra án mạng… Xin mời các vị tiếp tục.')}</section>${documentView(1)}</div>${next('round','Tiếp tục thẩm vấn →')}`,
+ clue2:()=>`${tag('Vật chứng 02 · Trong chiếc cặp da dưới gầm giường nạn nhân')}${documentView(2)}
+ ${quote('Mười hai năm trước, cũng vào đúng ngày này… Liệu có ai trong số các vị từng quen biết An Nhiên?')}
+ ${next('debate','Bắt đầu thảo luận →')}`,
+ clue3:()=>`${tag('Vật chứng 03 · Bản sao do trưởng tàu cung cấp')}${documentView(3)}${next('debate','Tiếp tục thảo luận →')}`,
+ round:question,
  debate:()=>`<div class="grid"><section class="card"><h2>Thảo luận</h2>${clock()}${quote('Nếu có bất kỳ điều gì muốn giải thích, hoặc bất kỳ ai mà các vị nghi ngờ, đây là lúc để lên tiếng.')}Hành khách có quyền tranh luận và bảo vệ bản thân. Thanh tra tự do đặt câu hỏi và điều phối cuộc thảo luận.${next(s.seen===3?'vote':'clue3',s.seen===3?'Đưa ra phán quyết →':'Mở vật chứng cuối →')}</section>${archive()}</div>`,
  vote:()=>`<div class="grid"><section class="card">${tag('Phán quyết · '+name(s.chief))}<h2>Ai liên quan đến cái chết của Trịnh Đức Thành?</h2>${quote('Tôi sẽ trình bày kết luận của mình về những gì đã xảy ra tại khoang số 13.')}<p>Chọn các nghi phạm và giải thích suy luận trước khi xác nhận.</p><div class="seats">${pax().map(i=>btn(person(i),'vote:'+i,s.votes.includes(i)?'chosen':'')).join('')}</div><nav>${btn('Xác nhận phán quyết','lock','main',!s.votes.length)}</nav></section>${archive()}</div>`
 };
 
 
 function archive(){
- return `<section class="card">${tag('Hồ sơ 2412')}<h3>Biên bản thẩm vấn</h3>
- <table><tr><th>Người hỏi</th><th>A / B</th><th>Người trả lời</th><th>Đáp án</th></tr>
- ${s.log.map(({from,to,opts,pick},i)=>`<tr><td>${from===s.chief?'Chất vấn':'#'+(i+1)}<br>${name(from)}</td><td>A · ${esc(opts[0])}<br>B · ${esc(opts[1])}</td><td>${name(to)}</td><td><b>${pick===2?'Hết giờ':(pick?'B':'A')+' · '+esc(opts[pick])}</b></td></tr>`).join('')}</table>
- ${['Hồ sơ hiện trường','01 · Lời khai','02 · Lá đơn','03 · Sổ đăng ký'].slice(0,s.seen+1).map((v,i)=>`<details><summary>${v}</summary>${evidence[i]()}</details>`).join('')}
- <details><summary>Thiệp mời</summary>Khách danh dự · Trịnh Đức Thành<br>Nhà tài trợ chính của Quỹ Bạch Hồng.</details></section>`;
+ const labels=['Hiện trường','01 · Lời khai','02 · Báo và đơn','03 · Sổ vé','Thiệp mời'];
+ return `<section class="card archive"><div class="files">${labels.map((v,i)=>i<=s.seen||i===4?btn(v,'file:'+i):'').join('')}</div>
+ <div class="bookhead"><h3>Biên bản thẩm vấn</h3><small>${s.log.length} / ${n()} lượt</small></div>
+ <div class="records">${s.log.map(({from,to,opts,pick},i)=>`<article class="entry">
+ <div class="pair"><small>#${num(i+1)}</small><strong>${name(from)}</strong><small>hỏi →</small><strong>${name(to)}</strong></div>
+ <div class="options">${opts.map((text,j)=>`<div class="${pick===j?'picked':''}"><small>${j?'B':'A'}</small> ${esc(text)||'—'}${pick===j?'<b> ✓</b>':''}</div>`).join('')}</div>
+ ${pick===2?'<small>Hết giờ</small>':''}</article>`).join('')||'<p>Chưa có câu trả lời.</p>'}</div></section>`;
+}
+function openFile(i){
+ const modal=$('viewer');
+ modal.querySelector('section').innerHTML=documentView(i);
+ modal.showModal();modal.scrollTop=0;
 }
 const remaining=()=>s.until?Math.max(0,Math.ceil((s.until-Date.now())/1000)):s.left;
 const fmt=x=>num(Math.floor(x/60))+':'+num(x%60);
 function clock(){
  return `<div class="row"><b id="clock">${fmt(remaining())}</b>${btn(s.until?'Tạm dừng':'Tiếp tục','pause','',remaining()===0)}${btn('Đặt lại giờ','reset')}</div>`;
 }
-function question(probe){
+function question(){
  const last=s.log.length===n()-1;
- const choices=probe?pax():last?[s.start]:pax().filter(i=>i!==s.start&&!s.log.some(r=>r.to===i));
- return `<div class="grid"><section class="card">${tag(probe?'Chất vấn duy nhất':'Lượt '+(s.log.length+1)+' / '+n())}
- <h2>${probe?'Thanh tra chất vấn':'Hỏi A hoặc B'}</h2>
- ${probe?quote('Trước khi đưa ra kết luận, tôi còn một câu hỏi cuối cùng.')+'Có thể hỏi về mật hiệu, lời khai hoặc tình tiết vụ án.<hr>':''}
+ const choices=last?[s.start]:pax().filter(i=>i!==s.start&&!s.log.some(r=>r.to===i));
+ return `<div class="grid"><section class="card">${tag('Lượt '+(s.log.length+1)+' / '+n())}
+ <h2>Hỏi A hoặc B</h2>
  <small>Người hỏi</small>${person(s.from)}<hr>
  <label>Người trả lời<select id="target"><option value="">Chọn để bắt đầu tính giờ</option>${choices.map(i=>`<option value="${i}" ${i===s.to?'selected':''}>${name(i)}</option>`).join('')}</select></label>
  ${s.to==null?'':clock()}
@@ -180,8 +215,7 @@ function answer(pick){
  if(pick!==2&&s.draft.some(v=>!v.trim()))return alert('Nhập đủ hai phương án A và B.');
  s.log.push({from:s.from,to:s.to,opts:s.draft,pick});
  s.from=s.to;s.to=null;s.draft=['',''];s.until=0;
- if(s.page==='probe')go('debate');
- else if(s.log.length===n())go('clue2');
+ if(s.log.length===n())go('clue2');
  else go(s.log.length===Math.ceil(n()/3)?'clue1':'round');
 }
 function start(seconds){s.left=seconds;s.until=Date.now()+seconds*1000}
@@ -190,7 +224,7 @@ function go(page){
  s.until=0;
  if(page==='round'&&!s.log.length)s.start=s.from=pax()[Math.floor(Math.random()*n())];
  if(page.startsWith('clue'))s.seen=+page.at(-1);
- if(page==='probe')s.from=s.chief;
+
  if(page==='debate')start(s.page==='clue3'?s.left:s.mins*60);
  
  s.page=page;render();scrollTo(0,0);cue(page);
@@ -216,7 +250,12 @@ function tick(){
  if(s.page==='debate'&&s.seen<3&&left<=(s.mins>2?120:s.mins*30)){
  go('clue3');return;
  }
- if(!left){s.until=0;s.left=0;render();cue("time");return}
+ if(!left){
+ s.until=0;s.left=0;
+ if(s.page==='debate'){save();$('clock').textContent='00:00';app.querySelector('[data-do="pause"]').disabled=true}
+ else render();
+ cue("time");return;
+ }
  if($('clock'))$('clock').textContent=fmt(left);
 }
 const all=()=>s.votes.length===n();
@@ -225,7 +264,7 @@ Object.assign(pages,{
  theory:()=>reveal('Giả thuyết đầu tiên','Còn hai phút nữa là Giáng sinh.<p>Cuộc điều tra bắt đầu bằng giả thuyết hung thủ dùng vé giả và có mật hiệu khác những người còn lại.</p><h3>Liệu có thực sự tồn tại một tấm vé giả?</h3>','truth','Đối chiếu vé →'),
  truth:()=>reveal('Không có kẻ giả mạo',`<table>${s.names.map((_,i)=>`<tr><td>${name(i)}</td><td>${key()}</td><td class="good">Hợp lệ</td></tr>`).join('')}</table><p>Tất cả đều có vé thật. Tất cả đều biết cùng một mật hiệu.</p>`,'petition'),
  petition:()=>reveal('Mười hai năm trước',`Trịnh Đức Thành dùng tiền bạc và những mối quan hệ để thoát khỏi sự trừng phạt. Những người yêu thương An Nhiên đã cùng ký đơn yêu cầu tái điều tra.<p>Họ chờ đợi. Một năm. Năm năm. Rồi mười hai năm. Công lý vẫn chưa bao giờ đến.</p><section class="card paper">${tag('Tái hiện · Những người ký đơn')}<h3>${pax().map(name).join(' · ')}</h3>${n()} chữ ký · 24/12/1922</section>`,'letters'),
- letters:()=>reveal('Những bức thư',`Năm ấy họ từng thề sẽ tự đòi công lý nếu pháp luật không thể trừng phạt ông Thành. Rồi họ mất liên lạc. Một tuần trước Giáng sinh, mỗi người nhận được vé tàu cùng một lá thư.<section class="card paper">${letter}</section><p>Không ai biết những người khác có nhận được thư hay còn nhớ lời thề. Nhưng cuối cùng, tất cả đều đã lên tàu.</p>`,'knives'),
+ letters:()=>reveal('Những bức thư',`Năm ấy họ từng thề sẽ tự đòi công lý nếu pháp luật không thể trừng phạt ông Thành. Rồi họ mất liên lạc. Một tuần trước Giáng sinh, mỗi người nhận được vé tàu cùng một lá thư.<section class="card paper note">${letter}</section><p>Không ai biết những người khác có nhận được thư hay còn nhớ lời thề. Nhưng cuối cùng, tất cả đều đã lên tàu.</p>`,'knives'),
  knives:()=>reveal('Khoang số 13',`Từng người khoác áo choàng đen, đi qua cùng một hành lang và bước vào cùng một căn phòng.<p>Có người ra tay trong căm phẫn. Có người run rẩy đến mức gần như không cầm nổi dao. Có người bước vào khi ông Thành đã trút hơi thở cuối cùng.</p>
  <p>Vì vậy các vết thương khác nhau cả về hướng và độ sâu. Nhân viên phục vụ khai đúng sự thật. Ông chỉ không ở đó đủ lâu để thấy những người còn lại.</p><b>Không ai biết nhát dao nào đã kết liễu mạng sống của ông Thành. Nhưng mỗi người đều góp một nhát dao vào bản án năm ấy.</b>`,'guest'),
  guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · Cấp lại theo yêu cầu của Giám đốc Đường sắt.</section>
@@ -246,11 +285,18 @@ Object.assign(pages,{
 });
 function end(title,status,words){return frame(title,'25/12/1934',words+'<hr>'+tag(status)+next('setup','Về phòng chờ'),false)}
 function render(){
+ $('viewer').close();
  save();app.innerHTML=pages[s.page]();
- if(s.page==='setup'){refreshChief();$('chief').value=s.chief||0;$('setup').onsubmit=begin}
+ const records=app.querySelector('.records');if(records)records.scrollTop=records.scrollHeight;
+ const beats=app.querySelector('.beats');
+ if(beats)beats.addEventListener('animationstart',e=>{
+ if(e.animationName==='uncover')cue('crime');
+ });
+ if(s.page==='setup'){refreshChief(true);$('setup').onsubmit=begin}
  if(s.page==='tickets')drawQR();
 }
 if(location.hash.startsWith('#ticket=')){phone();return}
+$('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').close()};
 $('sound').onclick=()=>{
  if(!window.AudioContext)return alert('Trình duyệt không hỗ trợ âm thanh.');
  audio??=new AudioContext();audio.resume();audible=!audible;
@@ -272,6 +318,8 @@ app.onclick=async e=>{
  const button=e.target.closest('[data-do]');if(!button)return;
  const [a,v]=button.dataset.do.split(':'),i=+v;
  switch(a){
+ case 'file':return openFile(i);
+ case 'skip':return document.querySelector('.discovery').classList.add('skipped');
  case 'go':return go(v);
  case 'copy':try{await navigator.clipboard.writeText(link());button.textContent='Đã sao chép'}catch{prompt('Liên kết nhận vé',link())}return;
  case 'pick':return answer(i);

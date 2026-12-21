@@ -1,4 +1,51 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1114"><title>Ai là gián điệp?</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/spy.png">
-<link rel="stylesheet" href="css/game.css?v=26d3e3fbe2"><link rel="stylesheet" href="css/titles.css?v=a36dbd4bd5"><link rel="stylesheet" href="css/board.css?v=9752ce8b3f"><style>@font-face{font-family:Pica;src:url("fonts/BHN IM FELL DW Pica Italic.ttf")}</style></head><body><div class="wrap"><header><a style="color:#efcd91" href="index.html">‹ Phòng chơi</a><div class="pill" id="phaseBadge">PHÒNG CHỜ</div></header><main id="app"></main><div class="footer">AI LÀ GIÁN ĐIỆP · Một thiết bị dành cho quản trò · Không cần đăng nhập</div></div>
-<script src="js/rules.js?v=9fff08ff5b"></script><script src="js/board.js?v=aedd434609"></script><script src="js/verdict.js?v=3c1b883342"></script><script src="js/portrait.js"></script><script src="js/game.js?v=24123"></script></body></html>
+<link rel="stylesheet" href="css/game.css?v=26d3e3fbe2"><link rel="stylesheet" href="css/titles.css?v=a36dbd4bd5"><link rel="stylesheet" href="css/board.css?v=9752ce8b3f"><style>@font-face{font-family:Pica;src:url("fonts/BHN IM FELL DW Pica Italic.ttf")}.guide .wrap{max-width:840px}.guide header{color:#f3cd95;font-weight:800}.guide .rule{padding-block:18px;align-items:flex-start}.guide .rule p{font-size:16px;line-height:1.65}.guide .rule .num{flex-shrink:0}.guide #copyGuide{margin-top:20px}.guide #copyResult{overflow-wrap:anywhere;user-select:all}.guide .subtitle{font-size:17px;line-height:1.55}</style></head><body><div class="wrap"><header><a style="color:#efcd91" href="index.html">‹ Phòng chơi</a><div class="pill" id="phaseBadge">PHÒNG CHỜ</div></header><main id="app"></main><div class="footer">AI LÀ GIÁN ĐIỆP · Một thiết bị dành cho quản trò · Không cần đăng nhập</div></div>
+<script>
+if(new URLSearchParams(location.search).get('view')==='rules'){
+  document.title='Luật chơi · Ai là gián điệp?';
+  document.body.classList.add('guide');
+  document.querySelector('header').innerHTML='<span>AI LÀ GIÁN ĐIỆP?</span><span class="pill">HƯỚNG DẪN</span>';
+  document.querySelector('.footer').remove();
+  document.querySelector('#app').innerHTML=`
+  <h1 class="title"><span class="lettering phase0"><span>Luật chơi</span></span></h1>
+  <p class="subtitle">Dựa vào câu hỏi, câu trả lời và các manh mối để tìm ra những người đang che giấu bí mật.</p>
+  <section class="panel">
+    <section class="rule"><span class="num">1</span><div>
+      <h2>Quét mã QR để nhận vai</h2>
+      <p>Quét mã QR được cung cấp, nhập số thứ tự và kiểm tra đúng tên mình trước khi mở. Đọc kỹ nhiệm vụ, ghi nhớ từ khóa và giữ kín thông tin trên điện thoại.</p>
+      <p>Hai phe đối lập nhận được <b>những từ khóa khác nhau</b>. Hãy làm theo hướng dẫn của kịch bản để tìm ra phe đang trà trộn.</p>
+    </div></section>
+    <section class="rule"><span class="num">2</span><div>
+      <h2>Hỏi và trả lời A hoặc B</h2>
+      <p>Màn hình chung sẽ cho biết ai hỏi trước. Khi đến lượt, chọn một người chưa trả lời và đưa ra hai lựa chọn liên quan đến từ khóa. <b>Không nói thẳng từ khóa.</b></p>
+      <p>Đồng hồ bắt đầu đếm ngược ngay khi chọn người trả lời. Người đó chọn A hoặc B trước khi hết giờ rồi đặt câu hỏi tiếp theo.</p>
+      <p>Lượt cuối quay lại hỏi người mở đầu. Mỗi người hỏi một lần và trả lời một lần.</p>
+    </div></section>
+    <section class="rule"><span class="num">3</span><div>
+      <h2>Đối chiếu manh mối</h2>
+      <p>Các manh mối sẽ lần lượt xuất hiện trong ván chơi. Hãy đối chiếu từng manh mối với những gì mọi người đã hỏi và trả lời. Có điều gì mâu thuẫn? Ai có thể đang che giấu bí mật?</p>
+    </div></section>
+    <section class="rule"><span class="num">4</span><div>
+      <h2>Thảo luận và đưa ra kết luận</h2>
+      <p>Cả nhóm cùng xem lại các lượt hỏi đáp, nêu nghi vấn và giải thích lựa chọn của mình.</p>
+      <p>Khi hết giờ, hãy làm theo hướng dẫn trên màn hình để chọn <b>tất cả những người đang che giấu bí mật</b>. Sự thật sẽ được công bố sau khi xác nhận lựa chọn.</p>
+    </div></section>
+  </section>
+  <button class="btn outline" id="copyGuide">Sao chép liên kết luật chơi</button>
+  <p role="status" id="copyResult"></p>`;
+  document.querySelector('#copyGuide').onclick=async()=>{
+    const link=new URL('ai-la-gian-diep.html?view=rules',location.href).href;
+    const result=document.querySelector('#copyResult');
+    try{await navigator.clipboard.writeText(link);result.textContent='Đã sao chép liên kết.'}
+    catch{result.textContent=link}
+  };
+}else{
+  for(const file of ['rules.js?v=9fff08ff5b','board.js?v=aedd434609','verdict.js?v=3c1b883342','portrait.js','game.js?v=24123']){
+    const script=document.createElement('script');
+    script.async=false;
+    script.src='js/'+file;
+    document.body.append(script);
+  }
+}
+</script></body></html>

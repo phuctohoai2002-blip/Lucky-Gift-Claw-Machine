@@ -182,8 +182,8 @@ const pages={
  </section><section class="card paper"><h3>Quy tắc thẩm vấn</h3>
  <p>Thanh tra hỏi đầu tiên. Hãy chọn một người chưa trả lời và đặt câu hỏi A hoặc B. Người vừa trả lời sẽ hỏi tiếp. Lượt cuối quay lại hỏi Thanh tra.</p>
  <p>${s.secs} giây mỗi lượt. Không công khai mật hiệu hoặc thông tin riêng nhận được đầu game.</p>
- <b>Nhiệm vụ của hành khách</b><p>Chứng minh mình là khách mời hợp lệ, tránh bị tình nghi và cùng Thanh tra tìm ra gián điệp.</p>
- <b>Nhiệm vụ của Thanh tra</b><p>Quan sát, thu thập bằng chứng và xác định tất cả những người có liên quan đến cái chết của Trịnh Đức Thành.</p>
+ <b>Nhiệm vụ của Hành khách</b><p>Chứng minh bản thân là khách mời hợp lệ, tránh bị tình nghi và phối hợp cùng Thanh tra tìm ra hung thủ.</p>
+ <b>Nhiệm vụ của Thanh tra</b><p>Quan sát, thu thập bằng chứng để vạch trần toàn bộ những kẻ đứng sau cái chết của Trịnh Đức Thành.</p>
  <small>Mọi giả thuyết đều có thể thay đổi khi xuất hiện bằng chứng mới.</small>${next('round','Bắt đầu thẩm vấn →')}</section></div>`,
  clue1:()=>`<div class="grid"><section class="copy">${tag('Vật chứng 01 · Lời khai')}<div class="corridor"></div>
  ${quote('Hai người mặc trang phục giống nhau cùng xuất hiện tại một địa điểm trong khoảng thời gian xảy ra án mạng… Xin mời các vị tiếp tục.')}</section>${documentView(1)}</div>${next('round','Tiếp tục thẩm vấn →')}`,
@@ -347,8 +347,8 @@ $('rulesBtn').onclick=()=>{
  <h3>1. Nhận vé</h3><p>Quét mã QR, nhập số thứ tự và xác nhận tên. Đọc kỹ thông tin riêng. Giữ kín mật hiệu và nội dung nhận được.</p>
  <h3>2. Thẩm vấn A/B</h3><p>Thanh tra mở đầu, chọn một hành khách và đưa ra hai phương án. Người trả lời chọn A hoặc B, sau đó hỏi một người chưa trả lời. Người cuối cùng hỏi lại Thanh tra. Mỗi người hỏi và trả lời một lần.</p>
  <p>Đồng hồ chạy khi chọn người trả lời. Không đọc thẳng mật hiệu. Hành khách cần chứng minh mình là khách mời hợp lệ và cùng Thanh tra tìm gián điệp.</p>
- <h3>3. Thảo luận</h3><p>Xem lại vật chứng và biên bản. Đối chiếu lời khai, nêu nghi vấn và bảo vệ mình trước khi hết giờ.</p>
- <h3>4. Phán quyết</h3><p>Thanh tra chọn những người mình nghi ngờ và trình bày suy luận. Thanh tra thắng nếu tìm đủ thủ phạm. Chỉ cần một thủ phạm lọt lưới, phe hành khách thắng.</p>
+ <h3>3. Thảo luận</h3><p>Xem lại vật chứng và biên bản, đối chiếu lời khai, đưa ra nghi vấn hoặc tự biện minh để tìm ra hung thủ trước khi hết giờ.</p>
+ <h3>4. Phán quyết</h3><p>Cả nhóm thống nhất danh sách nghi phạm, nhưng Thanh tra là người giữ quyết định cuối cùng. Phe sát hại sẽ giành chiến thắng nếu để bất kỳ đồng phạm nào lọt lưới.</p>
  </article>`;
  viewer.showModal();viewer.scrollTop=0;
 };

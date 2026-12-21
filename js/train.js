@@ -1,20 +1,26 @@
 
 'use strict';
 (()=>{
-const $=id=>document.getElementById(id), app=$('app'), KEY='night-2412-v1';
+const $=id=>document.getElementById(id), app=$('app'), KEY='night-2412-v2';
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const num=n=>String(n).padStart(2,'0');
 const btn=(label,a,css='',off=false)=>`<button data-do="${a}" class="${css}" ${off?'disabled':''}>${label}</button>`;
 const tag=t=>`<div class="tag">${t}</div>`;
 const next=(to,label='Tiếp tục →')=>`<nav>${btn(label,'go:'+to,'main')}</nav>`;
 const quote=t=>`<div class="talk">
- <figure><img src="assets/inspector.webp" alt=""><figcaption>Thanh tra<br><strong>${name(s.chief)}</strong></figcaption></figure>
+ <figure>${s.gender?.[s.chief]==="F"?'<span class="actor passenger detective"></span>':'<img src="assets/inspector.webp" alt="">'}<figcaption>Thanh tra<br><strong>${name(s.chief)}</strong></figcaption></figure>
  <div class="speech">${t}</div></div>`;
 const face=i=>`<span class="actor" aria-hidden="true" style="--x:${i%3*50}%;--y:${Math.floor(i/3)%3*50}%"></span>`;
 const art=(title,kicker,hall=false)=>`<aside class="art ${hall?'hall':''}"><div>${tag(kicker)}<h1>${title}</h1></div></aside>`;
 const frame=(title,kicker,body,hall=true)=>s.page==="setup"?`<section class="frame">${art(title,kicker,hall)}<div class="copy">${body}</div></section>`:
  `<section class="story ${s.page}">${tag(kicker)}<h1>${title}</h1>${body}</section>`;
-const person=i=>`<div class="person">${face([0,1,3,4,5,6,7][i%7])}<span>${name(i)}</span></div>`;
+function avatar(i){
+ const gender=s.gender?.[i]||'M';
+ const rank=Array.from({length:i},(_,j)=>s.gender?.[j]||'M').filter(x=>x===gender).length;
+ const id=(gender==='F'?8:0)+rank%8;
+ return `<span class="actor passenger" aria-hidden="true" style="--x:${id%4*100/3}%;--y:${Math.floor(id/4)*100/3}%"></span>`;
+}
+const person=i=>`<div class="person">${avatar(i)}<span>${name(i)}</span></div>`;
 const name=i=>esc(s.names[i]);
 const pax=()=>s.names.map((_,i)=>i).filter(i=>i!==s.chief);
 const n=()=>s.names.length-1;
@@ -22,24 +28,64 @@ const key=()=>esc(s.word);
 const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
 const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 let s=read(KEY)||{page:'setup'};
-if(s.page==='probe'){s.page='clue2';s.until=0}
+
 function setup(){
  return frame('Chuyến tàu<br>Dạ Hành','Hà Nội · Đêm Giáng sinh 1934',`
  ${tag('Hồ sơ mật / 01')}<h2>Thiết lập chuyến đi</h2>
  <form id="setup">
+ <div class="import"><label class="upload">↑ Nhập file Excel<input id="xlsx" type="file" accept=".xlsx"></label><a href="mau-da-hanh.xlsx" download>Tải mẫu .xlsx ↓</a></div>
+ <p id="notice" role="status">Điền tên, giới tính và quyền làm Thanh tra. Hai ô thời gian ở dòng đầu áp dụng cho cả ván.</p>
  <label>Danh sách người chơi, gồm cả Thanh tra
  <textarea id="names" rows="5" required placeholder="Mỗi dòng một tên">${esc(s.names?.join('\n')||'')}</textarea></label>
  <fieldset><legend>Ứng viên Thanh tra</legend><small>Đánh dấu những người có thể làm Thanh tra. Khi phát vé, hệ thống bốc ngẫu nhiên một người trong nhóm.</small><div id="pool"></div></fieldset>
  <label>Mật hiệu chung<input id="word" type="password" maxlength="48" required autocomplete="off" placeholder="Chỉ người vận hành nhập"></label>
- <div class="row"><label>Giây / lượt<input id="secs" type="number" min="10" max="180" value="${s.secs||60}" required></label>
- <label>Phút thảo luận<input id="mins" type="number" min="1" max="15" value="${s.mins||5}" required></label></div>
+ <div class="row"><label>Phút / lượt hỏi<input id="secs" type="number" min="0.1" max="30" step="any" value="${(s.secs||60)/60}" required></label>
+ <label>Phút thảo luận<input id="mins" type="number" min="1" max="60" step="any" value="${s.mins||5}" required></label></div>
  <small>3–30 người · Thiết lập riêng trước khi chiếu màn hình.</small>
  <nav><button class="main">Phát vé tàu →</button></nav></form>`,false);
 }
 const names=()=>$('names').value.normalize().split('\n').map(x=>x.trim()).filter(Boolean);
 function refreshChief(initial=false){
- const chosen=initial?(s.pool||[]):Array.from($('pool').querySelectorAll('input:checked'),el=>el.value);
- $('pool').innerHTML=names().map((v,i)=>`<label><input type="checkbox" value="${esc(v)}" data-seat="${i}" ${chosen.includes(v)?'checked':''}>${esc(v)}</label>`).join('')||'<small>Nhập tên để chọn ứng viên.</small>';
+ const choices=new Map();
+ if(initial)s.names?.forEach((v,i)=>choices.set(v,[s.gender?.[i],s.pool?.includes(v)]));
+ else $('pool').querySelectorAll('input').forEach(el=>choices.set(el.value,[el.parentElement.querySelector('select').value,el.checked]));
+ $('pool').innerHTML=names().map((v,i)=>{
+ const [gender,chosen]=choices.get(v)||[];
+ return `<div class="candidate"><input type="checkbox" aria-label="Thanh tra ${esc(v)}" value="${esc(v)}" data-seat="${i}" ${chosen?'checked':''}><span>${esc(v)}</span>
+ <select aria-label="Giới tính ${esc(v)}"><option value="M">Nam</option><option value="F" ${gender==='F'?'selected':''}>Nữ</option></select></div>`;
+ }).join('')||'<small>Nhập tên để chọn ứng viên.</small>';
+}
+const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').replace(/[^a-z0-9]/g,'');
+async function importSheet(file){
+ if(!file)return;
+ const notice=$('notice'),form=$('setup');
+ try{
+ if(file.size>3000000||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Chọn file .xlsx dưới 3 MB.');
+ notice.textContent='Đang đọc danh sách…';
+ const rows=await readXlsxFile(file);
+ if(!form.isConnected)return;
+ const head=(rows.shift()||[]).map(norm);
+ const cols=[/ten|nguoichoi|^name$/,/gioitinh|gender/,/thanhtra|inspector/,/cauhoi|luot|phuthoi/,/thaoluan/].map(rx=>head.findIndex(x=>rx.test(x)));
+ if(cols.includes(-1))throw Error('Thiếu tiêu đề cột. Vui lòng dùng mẫu .xlsx.');
+ const list=[],pool=[],gender=[];
+ const times=[new Set(),new Set()];
+ rows.forEach((row,i)=>{
+ const [who,sex,ok,q,d]=cols.map(c=>String(row[c]??'').trim().normalize());
+ if(![who,sex,ok,q,d].some(Boolean))return;
+ const g={nam:'M',male:'M',m:'M',nu:'F',female:'F',f:'F'}[norm(sex)];
+ const yes=['co','yes','true','1','x'].includes(norm(ok));
+ if(!who||who.length>24||/[\r\n]/.test(who)||list.some(x=>x.toLowerCase()===who.toLowerCase())||!['F','M'].includes(g)||(!yes&&!['khong','no','false','0'].includes(norm(ok))))throw Error(`Dòng ${i+2}: kiểm tra tên (không trùng, tối đa 24 ký tự), Nam/Nữ và Có/Không.`);
+ list.push(who);gender.push(g);if(yes)pool.push(who);
+ [q,d].forEach((v,j)=>{if(v)times[j].add(Number(v.replace(',','.')))});
+ });
+ if(list.length<3||list.length>30||!pool.length)throw Error('Cần 3–30 người và ít nhất một ứng viên Thanh tra.');
+ const [q,d]=times.map(x=>[...x][0]);
+ if(times.some(x=>x.size!==1)||!(q>=.1&&q<=30&&d>=1&&d<=60))throw Error('Nhập một thời lượng chung mỗi cột. Lượt hỏi 0,1–30 phút, thảo luận 1–60 phút.');
+ Object.assign(s,{names:list,gender,pool});
+ $('names').value=list.join('\n');refreshChief(true);
+ $('secs').value=q;$('mins').value=d;
+ notice.textContent=`Đã nhập ${list.length} người · ${pool.length} ứng viên. Kiểm tra danh sách rồi nhập mật hiệu.`;
+ }catch(e){notice.textContent='Chưa nhập được. '+e.message}
 }
 function begin(e){
  e.preventDefault();
@@ -49,12 +95,12 @@ function begin(e){
  const seats=Array.from($('pool').querySelectorAll('input:checked'),el=>+el.dataset.seat);
  if(!seats.length)return alert('Chọn nhóm ứng viên Thanh tra trước khi phát vé.');
  const chief=seats[Math.floor(Math.random()*seats.length)];
- s={names:list,chief,pool:seats.map(i=>list[i]),word,secs:+$('secs').value,mins:+$('mins').value,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
- go('tickets');
+ s={names:list,chief,gender:Array.from($('pool').querySelectorAll('select'),x=>x.value),pool:seats.map(i=>list[i]),word,secs:Math.round(+$('secs').value*60),mins:+$('mins').value,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),log:[],votes:[],draft:['',''],seen:0};
+ trail=[{...s,page:'setup'}];go('tickets');
 }
 // Self-contained QR for a static host. No server or remote QR service.
 function link(){
- const raw=new TextEncoder().encode(JSON.stringify([s.id,s.names,s.chief,s.word]));
+ const raw=new TextEncoder().encode(JSON.stringify([s.id,s.names,s.chief,s.word,s.gender.join('')]));
  return location.href.split('#')[0]+'#ticket='+btoa(String.fromCharCode(...raw));
 }
 function tickets(){
@@ -77,9 +123,9 @@ function phone(){
  let id;
  try{
  const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(8)),c=>c.charCodeAt(0))));
- const [game,list,chief,word]=data;
+ const [game,list,chief,word,gender='']=data;
  if(!Array.isArray(list)||typeof word!=='string'||!list.every(v=>typeof v==='string')||!Number.isInteger(chief)||!list[chief])throw Error();
- id='ticket-'+game;s={names:list,chief,word};
+ id='ticket-'+game;s={names:list,chief,word,gender:String(gender).split("")};
  }catch{app.textContent='Vé không hợp lệ. Vui lòng quét lại mã.';return}
  const show=body=>app.innerHTML=`<section class="ticket card paper boarding">${tag('Đường sắt Đông Dương · Hạng nhất')}<h2>Vé tàu Dạ Hành</h2>${body}</section>`;
  function pick(){
@@ -93,7 +139,7 @@ function phone(){
  function ticket(i){
  const chief=i===s.chief;
  show(`${person(i)}<p>Ngày phát hành · ${chief?'24':'17'}/12/1934<br>Mật hiệu · <b>${key()}</b></p>${chief?
- `<small>Cấp lại theo yêu cầu của Giám đốc Đường sắt.</small><hr><h3>Thanh tra trưởng</h3>Bạn đang nghỉ phép và được người bạn cũ là Giám đốc Đường sắt mời lên tàu vào phút cuối. Giữ kín thân phận. Khi có hiệu lệnh, hãy đọc lời Thanh tra trên màn hình chung.`:
+ `<small>20:50 · Phát hành theo yêu cầu của Giám đốc Đường sắt.</small><hr><h3>Thanh tra trưởng</h3>Bạn đang nghỉ phép và được người bạn cũ là Giám đốc Đường sắt mời lên tàu vào phút cuối. Giữ kín thân phận. Khi có hiệu lệnh, hãy đọc lời Thanh tra trên màn hình chung.`:
  `<hr><article class="note"><h3>Thư đính kèm</h3>${letter}</article><hr>Giữ kín bí mật. Bạn được phép nói dối để tránh bị tình nghi.`}
  <nav><button class="main" id="hide">Đã hiểu · Cất vé</button></nav>`);
  $('hide').onclick=()=>{show('<p>Đã cất vé. Hãy theo dõi màn hình chung.</p><button id="again">Xem lại vé của tôi</button>');$('again').onclick=()=>ticket(i)};
@@ -104,7 +150,7 @@ const letter=`<p>Mười hai năm trước, chữ ký của bạn đã không th
 
 
 const scene=`<h3>Hồ sơ hiện trường</h3>Khoang số 13 · Trịnh Đức Thành<br>Phát hiện lúc 23:40 · Tử vong khoảng 23:00–23:40.
-<p>Nạn nhân nằm trên giường, tử vong do mất máu sau nhiều vết đâm. Một số vết rất sâu, những vết khác chỉ vừa xuyên qua da. Hướng đâm và lực tác động khác nhau đáng kể.</p>
+<p>Nạn nhân nằm trên giường, tử vong do mất máu sau nhiều vết đâm. </p><div class="keyfact">Một số vết rất sâu, những vết khác chỉ vừa xuyên qua da. Hướng đâm và lực tác động khác nhau đáng kể.</div>
 Không có dấu hiệu giằng co rõ ràng. Tiền bạc và tư trang còn nguyên. Chưa tìm thấy hung khí.`;
 const evidence=[
  ()=>scene,
@@ -122,10 +168,10 @@ const evidence=[
  ()=>`<h3>Sổ đăng ký vé</h3>${tag('Toa hạng nhất · Tháng 12/1934')}
  <table><colgroup><col style="width:22%"><col><col style="width:14%"></colgroup>
  <tr><th>Ngày</th><th>Giao dịch</th><th>SL</th></tr>
- <tr><td>10/12</td><td>Phát hành vé khách danh dự</td><td>01</td></tr>
- <tr><td>17/12</td><td>Phát hành vé theo danh sách đăng ký tập thể</td><td>${num(n())}</td></tr>
- <tr><td>17/12</td><td>Phát hành vé dự phòng của đơn vị tổ chức</td><td>01</td></tr>
- <tr><td>24/12</td><td>Cấp lại vé dự phòng theo yêu cầu của Giám đốc Đường sắt</td><td>01</td></tr></table>
+ <tr><td>10/12</td><td>Phát hành vé khách danh dự</td><td>+01</td></tr>
+ <tr><td>17/12</td><td>Phát hành vé theo danh sách đăng ký tập thể</td><td>+${num(n()+1)}</td></tr>
+ <tr><td>24/12<br>20:45</td><td>Hủy một vé đoàn do hành khách vắng mặt</td><td>−01</td></tr>
+ <tr><td>24/12<br>20:50</td><td>Phát hành vé theo yêu cầu của Giám đốc Đường sắt</td><td>+01</td></tr></table>
  <p>Vé có hiệu lực · ${n()+2}<br>Hành khách thực tế · ${n()+2}</p><small>Phòng giao dịch hành khách, ga Hà Nội<br>Xác nhận lúc 20:55 ngày 24/12/1934</small>`
 ];
 const invitation=()=>`<article class="paper document invitation">${tag('Quỹ từ thiện Bạch Hồng')}<h2>Đêm Giáng sinh</h2>
@@ -134,7 +180,7 @@ const invitation=()=>`<article class="paper document invitation">${tag('Quỹ t�
  21:00 · Khởi hành<br>21:30 · Tiệc chào mừng<br>22:00 · Phát biểu của khách danh dự<br>23:00 · Kết thúc buổi tiệc</article>`;
 const invite=()=>`<div class="grid"><div class="copy">${tag('Ga Hà Nội · 21:00 · 24/12/1934')}<h1>Chuyến tàu Dạ Hành</h1>
  Đoàn tàu rời ga Hà Nội. Một toa hạng nhất được dành riêng cho những vị khách của Quỹ Bạch Hồng.
- <div class="party">${pax().slice(0,7).map((i,j)=>`<span style="--delay:${j*.13}s">${face([0,1,3,4,5,6,7][i%7])}</span>`).join('')}</div>
+ <div class="party">${pax().slice(0,7).map((i,j)=>`<span style="--delay:${j*.13}s">${avatar(i)}</span>`).join('')}</div>
  </div>${invitation()}</div>${next('midnight','Kết thúc buổi tiệc →')}`;
 function documentView(i){
  if(i===4)return invitation();
@@ -161,7 +207,7 @@ const pages={
  rules:()=>`<div class="grid"><section class="card">${tag('Giả thuyết đầu tiên')}<h2>Xác minh danh tính</h2>
  ${quote('Toa tàu này chỉ dành cho khách mời của Quỹ Bạch Hồng. Tôi nghi ngờ hung thủ đã sử dụng vé giả để tiếp cận ông Thành.<p>Tất cả khách mời chính thức đều nhận được cùng một mật hiệu. Nếu có người sử dụng vé giả, rất có thể mật hiệu của họ khác với chúng ta. Tôi chưa biết có bao nhiêu người liên quan.</p>Hãy lần lượt đặt câu hỏi cho nhau để chứng minh mình biết mật hiệu mà không trực tiếp tiết lộ nó. Tôi sẽ quan sát từng câu hỏi và từng câu trả lời.')}
  </section><section class="card paper"><h3>Quy tắc thẩm vấn</h3>
- <p>Người mở đầu được chọn ngẫu nhiên. Hãy chọn một người chưa trả lời và đặt câu hỏi A hoặc B. Người vừa trả lời sẽ hỏi tiếp. Lượt cuối quay lại hỏi người mở đầu.</p>
+ <p>Thanh tra hỏi đầu tiên. Hãy chọn một người chưa trả lời và đặt câu hỏi A hoặc B. Người vừa trả lời sẽ hỏi tiếp. Lượt cuối quay lại hỏi Thanh tra.</p>
  <p>${s.secs} giây mỗi lượt. Không công khai mật hiệu hoặc thông tin riêng nhận được đầu game.</p>
  <b>Nhiệm vụ của hành khách</b><p>Chứng minh mình là khách mời hợp lệ, tránh bị tình nghi và cùng Thanh tra tìm ra gián điệp.</p>
  <b>Nhiệm vụ của Thanh tra</b><p>Quan sát, thu thập bằng chứng và xác định tất cả những người có liên quan đến cái chết của Trịnh Đức Thành.</p>
@@ -181,7 +227,7 @@ const pages={
 function archive(){
  const labels=['Hiện trường','01 · Lời khai','02 · Báo và đơn','03 · Sổ vé','Thiệp mời'];
  return `<section class="card archive"><div class="files">${labels.map((v,i)=>i<=s.seen||i===4?btn(v,'file:'+i):'').join('')}</div>
- <div class="bookhead"><h3>Biên bản thẩm vấn</h3><small>${s.log.length} / ${n()} lượt</small></div>
+ <div class="bookhead"><h3>Biên bản thẩm vấn</h3><small>${s.log.length} / ${s.names.length} lượt</small></div>
  <div class="records">${s.log.map(({from,to,opts,pick},i)=>`<article class="entry">
  <div class="pair"><small>#${num(i+1)}</small><strong>${name(from)}</strong><small>hỏi →</small><strong>${name(to)}</strong></div>
  <div class="options">${opts.map((text,j)=>`<div class="${pick===j?'picked':''}"><small>${j?'B':'A'}</small> ${esc(text)||'—'}${pick===j?'<b> ✓</b>':''}</div>`).join('')}</div>
@@ -193,16 +239,16 @@ function openFile(i){
  modal.showModal();modal.scrollTop=0;
 }
 const remaining=()=>s.until?Math.max(0,Math.ceil((s.until-Date.now())/1000)):s.left;
-const fmt=x=>num(Math.floor(x/60))+':'+num(x%60);
+const fmt=x=>num(Math.floor(Math.ceil(x)/60))+":"+num(Math.ceil(x)%60);
 function clock(){
  return `<div class="row"><b id="clock">${fmt(remaining())}</b>${btn(s.until?'Tạm dừng':'Tiếp tục','pause','',remaining()===0)}${btn('Đặt lại giờ','reset')}</div>`;
 }
 function question(){
- const last=s.log.length===n()-1;
+ const last=s.log.length===s.names.length-1;
  const choices=last?[s.start]:pax().filter(i=>i!==s.start&&!s.log.some(r=>r.to===i));
- return `<div class="grid"><section class="card">${tag('Lượt '+(s.log.length+1)+' / '+n())}
+ return `<div class="grid"><section class="card">${tag('Lượt '+(s.log.length+1)+' / '+s.names.length)}
  <h2>Hỏi A hoặc B</h2>
- <small>Người hỏi</small>${person(s.from)}<hr>
+ <small>${s.from===s.chief?'Thanh tra · Người hỏi':'Người hỏi'}</small>${person(s.from)}<hr>
  <label>Người trả lời<select id="target"><option value="">Chọn để bắt đầu tính giờ</option>${choices.map(i=>`<option value="${i}" ${i===s.to?'selected':''}>${name(i)}</option>`).join('')}</select></label>
  ${s.to==null?'':clock()}
  <div class="row">${['A','B'].map((v,i)=>`<label>Phương án ${v}<input autocomplete="off" maxlength="120" value="${esc(s.draft[i])}" id="opt${i}"></label>`).join('')}</div>
@@ -210,19 +256,34 @@ function question(){
  ${s.to!=null&&!remaining()?'<nav>'+btn('Ghi nhận hết giờ','pick:2')+'</nav>':''}
  </section>${archive()}</div>`;
 }
+const stackKey=KEY+'-back';
+let trail=read(stackKey)||[];
+function remember(){
+ const copy=structuredClone(s);
+ if(copy.until){copy.left=remaining();copy.until=0;copy.resume=true}
+ trail.push(copy);
+}
+function rewind(){
+ if(!trail.length)return;
+ if(s.page==='tickets'&&!confirm('Về thiết lập? Phát vé lại sẽ bốc lại Thanh tra.'))return;
+ s=trail.pop();
+ if(s.resume){start(s.left);delete s.resume}
+ render();scrollTo(0,0);
+}
 function answer(pick){
  if(s.to==null)return;
  if(pick!==2&&s.draft.some(v=>!v.trim()))return alert('Nhập đủ hai phương án A và B.');
+ remember();
  s.log.push({from:s.from,to:s.to,opts:s.draft,pick});
  s.from=s.to;s.to=null;s.draft=['',''];s.until=0;
- if(s.log.length===n())go('clue2');
- else go(s.log.length===Math.ceil(n()/3)?'clue1':'round');
+ if(s.log.length===s.names.length)go('clue2');
+ else go(s.log.length===Math.ceil(s.names.length/3)?'clue1':'round');
 }
 function start(seconds){s.left=seconds;s.until=Date.now()+seconds*1000}
 function go(page){
  if(page==='clue3')s.left=remaining();
  s.until=0;
- if(page==='round'&&!s.log.length)s.start=s.from=pax()[Math.floor(Math.random()*n())];
+ if(page==='round'&&!s.log.length)s.start=s.from=s.chief;
  if(page.startsWith('clue'))s.seen=+page.at(-1);
 
  if(page==='debate')start(s.page==='clue3'?s.left:s.mins*60);
@@ -248,7 +309,7 @@ function tick(){
  if(!s.until)return;
  const left=remaining();
  if(s.page==='debate'&&s.seen<3&&left<=(s.mins>2?120:s.mins*30)){
- go('clue3');return;
+ remember();trail.at(-1).resume=false;go('clue3');return;
  }
  if(!left){
  s.until=0;s.left=0;
@@ -267,8 +328,8 @@ Object.assign(pages,{
  letters:()=>reveal('Những bức thư',`Năm ấy họ từng thề sẽ tự đòi công lý nếu pháp luật không thể trừng phạt ông Thành. Rồi họ mất liên lạc. Một tuần trước Giáng sinh, mỗi người nhận được vé tàu cùng một lá thư.<section class="card paper note">${letter}</section><p>Không ai biết những người khác có nhận được thư hay còn nhớ lời thề. Nhưng cuối cùng, tất cả đều đã lên tàu.</p>`,'knives'),
  knives:()=>reveal('Khoang số 13',`Từng người khoác áo choàng đen, đi qua cùng một hành lang và bước vào cùng một căn phòng.<p>Có người ra tay trong căm phẫn. Có người run rẩy đến mức gần như không cầm nổi dao. Có người bước vào khi ông Thành đã trút hơi thở cuối cùng.</p>
  <p>Vì vậy các vết thương khác nhau cả về hướng và độ sâu. Nhân viên phục vụ khai đúng sự thật. Ông chỉ không ở đó đủ lâu để thấy những người còn lại.</p><b>Không ai biết nhát dao nào đã kết liễu mạng sống của ông Thành. Nhưng mỗi người đều góp một nhát dao vào bản án năm ấy.</b>`,'guest'),
- guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · Cấp lại theo yêu cầu của Giám đốc Đường sắt.</section>
- <p>Một suất vé dự phòng. Một cuộc gặp gỡ tình cờ tại sân ga. Và một lời mời vào phút cuối.</p>
+ guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · 20:50 · Phát hành theo yêu cầu của Giám đốc Đường sắt.</section>
+ <p>Một chỗ trống do khách không đến. Một cuộc gặp gỡ tình cờ tại sân ga. Và một lời mời vào phút cuối.</p>
  <p>Thưa Thanh tra, ông đã đúng về một điều. Trên chuyến tàu này thực sự có một người nằm ngoài kế hoạch. Một người đã vô tình bước vào cuộc trả thù kéo dài suốt mười hai năm.</p><h2>Người đó chính là ông.</h2>`,'result','Mở hồ sơ →'),
  result:()=>`<div class="card center">${tag('Hồ sơ 2412 · '+s.votes.length+'/'+n()+' thủ phạm bị phát hiện')}<h1>${all()?'Thanh tra chiến thắng':'Phe hành khách chiến thắng'}</h1>
  <p>Thưa Thanh tra, trong số những người tham gia cuộc thẩm vấn đêm nay, ông là người vô tội duy nhất.</p>
@@ -286,28 +347,33 @@ Object.assign(pages,{
 function end(title,status,words){return frame(title,'25/12/1934',words+'<hr>'+tag(status)+next('setup','Về phòng chờ'),false)}
 function render(){
  $('viewer').close();
+ $('back').disabled=!trail.length;
+ document.body.dataset.page=s.page;
+ try{sessionStorage.setItem(stackKey,JSON.stringify(trail))}catch{}
  save();app.innerHTML=pages[s.page]();
  const records=app.querySelector('.records');if(records)records.scrollTop=records.scrollHeight;
  const beats=app.querySelector('.beats');
  if(beats)beats.addEventListener('animationstart',e=>{
  if(e.animationName==='uncover')cue('crime');
  });
- if(s.page==='setup'){refreshChief(true);$('setup').onsubmit=begin}
+ if(s.page==='setup'){refreshChief(true);$('word').value=s.word||'';$('setup').onsubmit=begin}
  if(s.page==='tickets')drawQR();
 }
 if(location.hash.startsWith('#ticket=')){phone();return}
+$('back').onclick=rewind;
 $('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').close()};
 $('sound').onclick=()=>{
  if(!window.AudioContext)return alert('Trình duyệt không hỗ trợ âm thanh.');
  audio??=new AudioContext();audio.resume();audible=!audible;
  $('sound').textContent=audible?'Tắt tiếng':'Bật tiếng';cue('invite');
 };
-$('restart').onclick=()=>{if(confirm('Xóa ván hiện tại và về phòng chờ?')){s={page:'setup'};render()}};
+$('restart').onclick=()=>{if(confirm('Xóa ván hiện tại và về phòng chờ?')){trail=[];s={page:'setup'};render()}};
 app.oninput=e=>{
  if(e.target.id==='names')refreshChief();
  if(/^opt[01]$/.test(e.target.id)){s.draft[+e.target.id.at(-1)]=e.target.value;save()}
 };
 app.onchange=e=>{
+ if(e.target.id==='xlsx'){importSheet(e.target.files[0]);e.target.value='';return}
  if(e.target.id==='target'){
  s.to=e.target.value===''?null:+e.target.value;
  if(s.to!=null)start(s.secs);else s.until=0;
@@ -320,11 +386,11 @@ app.onclick=async e=>{
  switch(a){
  case 'file':return openFile(i);
  case 'skip':return document.querySelector('.discovery').classList.add('skipped');
- case 'go':return go(v);
+ case 'go':if(v==='setup'){trail=[];s.word=''}else remember();return go(v);
  case 'copy':try{await navigator.clipboard.writeText(link());button.textContent='Đã sao chép'}catch{prompt('Liên kết nhận vé',link())}return;
  case 'pick':return answer(i);
  case 'vote':s.votes=s.votes.includes(i)?s.votes.filter(x=>x!==i):s.votes.concat(i);break;
- case 'lock':if(confirm('Thanh tra đã trình bày suy luận? Khép lại cuộc điều tra và công bố sự thật?'))go('theory');return;
+ case 'lock':if(confirm('Thanh tra đã trình bày suy luận? Khép lại cuộc điều tra và công bố sự thật?')){remember();go('theory')};return;
  case 'pause':if(s.until){s.left=remaining();s.until=0}else start(s.left);break;
  case 'reset':start(s.page==='debate'?s.mins*60:s.secs);break;
  }

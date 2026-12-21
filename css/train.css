@@ -178,3 +178,66 @@ body:has(dialog[open]){overflow:hidden}
  .news{transform:none}
  .bookhead h3{font-size:26px}
 }
+
+/* Navigation and roster */
+header{flex-wrap:wrap;gap:8px;justify-content:flex-start}
+header>span{margin:auto;letter-spacing:2px}
+header button,header a{padding:7px 10px;border-radius:5px}
+header button:hover,header a:hover{background:#ffffff14}
+header #back{border:1px solid var(--line)}
+.hub{max-width:1024px;padding-top:9vh}
+.hub a{display:block;padding:16px 16px 24px;text-decoration:none;background:#152629;border:1px solid var(--line);color:var(--cream);border-radius:10px}
+.hub img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:6px}
+.hub h2{font-size:clamp(28px,3.6vw,44px)}
+.hub a:hover{border-color:var(--gold)}
+.passenger{background-image:url('../assets/players.webp');background-size:400% 400%}
+figure .detective{--x:0%;--y:100%;width:100%;max-width:155px;display:block}
+#pool{display:grid;grid-template-columns:1fr;max-height:235px;overflow:auto}
+.candidate{display:grid;grid-template-columns:22px minmax(0,1fr) 88px;align-items:center;gap:9px;padding:6px 9px;background:#102023;border-radius:5px}
+.candidate:has(:checked){box-shadow:inset 0 0 0 1px #d5ad6a}
+.candidate select{padding:4px;margin:0;font-size:16px}
+.import{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.import a{color:var(--gold)}
+.upload{position:relative;background:#ffcf77;color:#211810;box-shadow:0 4px #93622c;padding:15px 18px;border-radius:6px;margin:0;font-weight:bold;cursor:pointer;overflow:hidden}
+.upload:hover,.upload:focus-within{background:#ffe3a9;outline:2px solid white}
+.upload input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}
+#notice{font-size:16px;color:#efdeb9}
+body[data-page=setup] .frame{overflow:visible;background:#142427}
+body[data-page=setup] .art{position:sticky;top:18px;align-self:start;min-height:0;aspect-ratio:1.5;background-size:contain;background-repeat:no-repeat;border-radius:9px}
+body[data-page=setup] .art>div{padding:5%}
+body[data-page=setup] .art h1{font-size:clamp(36px,4vw,63px)}
+.keyfact{clear:both;margin:18px 0;padding:16px 20px;border:2px solid #8c3725;border-radius:14px;background:#f7d5ab;color:#622214}
+@media(max-width:850px){
+ body[data-page=setup] .art{position:relative;top:auto}
+ header>span{display:none}
+ header{justify-content:center;font-size:15px}
+ figure .detective{width:88px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .discovery:not(.skipped) .beats{background:transparent;isolation:auto}
+ .discovery:not(.skipped) .before{background:none}
+ .discovery:not(.skipped) .before span,.discovery:not(.skipped) .before p,
+ .discovery:not(.skipped) .shock p{position:absolute;inset:0;display:grid;place-content:center;padding:5%;margin:0;text-shadow:0 2px 8px #081417;animation:phrase 2.7s both}
+ .discovery:not(.skipped) .before p:nth-of-type(1){animation-delay:2.6s}
+ .discovery:not(.skipped) .before p:nth-of-type(2){animation-delay:5.2s}
+ .discovery:not(.skipped) .before p:nth-of-type(3){animation-delay:7.8s}
+ .discovery:not(.skipped) .shock{position:fixed;inset:0;background:black;z-index:10;animation:blackout 6s 10.5s both;font-size:0!important;pointer-events:none}
+ .discovery:not(.skipped) .shock:before{content:'23:40';font:55px Pica;animation:phrase 1.6s 10.6s both}
+ .discovery:not(.skipped) .shock p:first-child{animation-delay:12.2s;animation-duration:1.55s}
+ .discovery:not(.skipped) .shock p:last-child{animation-delay:13.8s;animation-duration:2.6s}
+ .discovery:not(.skipped) .bodyshot{animation-delay:16.4s;overflow:hidden}
+ .discovery:not(.skipped) .bodyshot h2{animation-delay:17.1s}
+ .discovery:not(.skipped) .arrival{animation-delay:18.4s}
+ .discovery:not(.skipped) .skip{animation-delay:18.4s;z-index:11}
+ .discovery.skipped .before,.discovery.skipped .shock{display:none}
+ @keyframes phrase{0%,100%{opacity:0;visibility:hidden}18%,78%{opacity:1;visibility:visible}}
+ @keyframes blackout{0%,100%{opacity:0;visibility:hidden}6%,94%{opacity:1;visibility:visible}}
+}
+body[data-page=setup] .frame{background:transparent;box-shadow:none;border:0;gap:22px}
+body[data-page=setup] .frame .copy{background:#142427;border:1px solid var(--line);border-radius:10px}
+body[data-page=setup] .art{box-shadow:0 0 0 1px var(--line),0 12px 38px #0006}
+body[data-page=setup] .art:after{border-radius:9px}
+@media(prefers-reduced-motion:no-preference){
+ .discovery:not(.skipped) .skip{animation:hideDark 19s forwards}
+ @keyframes hideDark{0%,54%,88%,96%{visibility:visible}55%,87%,97%,100%{visibility:hidden}}
+}

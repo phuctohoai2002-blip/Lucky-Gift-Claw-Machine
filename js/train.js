@@ -7,6 +7,7 @@ const num=n=>String(n).padStart(2,'0');
 const btn=(label,a,css='',off=false)=>`<button data-do="${a}" class="${css}" ${off?'disabled':''}>${label}</button>`;
 const tag=t=>`<div class="tag">${t}</div>`;
 const next=(to,label='Tiếp tục →')=>`<nav>${btn(label,'go:'+to,'main')}</nav>`;
+const chiefPronoun=()=>s.gender?.[s.chief]==='F'?'cô':'ông';
 const quote=t=>`<div class="talk">
  <figure>${s.gender?.[s.chief]==="F"?'<span class="actor passenger detective"></span>':'<img src="assets/inspector.webp" alt="">'}<figcaption>Thanh tra<br><strong>${name(s.chief)}</strong></figcaption></figure>
  <div class="speech">${t}</div></div>`;
@@ -302,19 +303,19 @@ Object.assign(pages,{
  <p>Vì vậy các vết thương khác nhau cả về hướng và độ sâu. Nhân viên phục vụ khai đúng sự thật. Ông chỉ không ở đó đủ lâu để thấy những người còn lại.</p><b>Không ai biết nhát dao nào đã kết liễu mạng sống của ông Thành. Nhưng mỗi người đều góp một nhát dao vào bản án năm ấy.</b>`,'guest'),
  guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · 20:50 · Phát hành theo yêu cầu của Giám đốc Đường sắt.</section>
  <p>Họ đã cố tình đặt hết chỗ trên toa tàu để không ai ngoài cuộc có thể đi cùng. Nhưng một vị trí trống không ngờ tới lại vô tình trở thành cơ hội để Thanh tra bước lên tàu.</p>
- <p>Thưa Thanh tra, ông đã đúng về một điều. Trên chuyến tàu này thực sự có một người nằm ngoài kế hoạch. Một người đã vô tình bước vào cuộc trả thù kéo dài suốt mười hai năm.</p><h2>Người đó chính là ông.</h2>`,'result','Mở hồ sơ →'),
+ <p>Thưa Thanh tra, ${chiefPronoun()} đã đúng về một điều. Trên chuyến tàu này thực sự có một người nằm ngoài kế hoạch. Một người đã vô tình bước vào cuộc trả thù kéo dài suốt mười hai năm.</p><h2>Người đó chính là ${chiefPronoun()}.</h2>`,'result','Mở hồ sơ →'),
  result:()=>`<div class="card center">${tag('Hồ sơ 2412 · '+s.votes.length+'/'+n()+' thủ phạm bị phát hiện')}<h1>${all()?'Thanh tra chiến thắng':'Kẻ giết người chiến thắng'}</h1>
- <p>Thưa Thanh tra, trong số những người tham gia cuộc thẩm vấn đêm nay, ông là người vô tội duy nhất.</p>
+ <p>Thưa Thanh tra, trong số những người tham gia cuộc thẩm vấn đêm nay, ${chiefPronoun()} là người vô tội duy nhất.</p>
  <div class="person" style="justify-content:center">${person(s.chief)}<span class="stamp good">VÔ TỘI</span></div><hr>
  <div class="seats">${pax().map((i,j)=>`<div class="card">${person(i)}<p class="stamp" style="--delay:${j*.12}s">ĐỒNG PHẠM</p><br>${s.votes.includes(i)?'Bị phát hiện':'Trốn thoát'}</div>`).join('')}</div>
  ${next('ending','Tiếp tục →')}</div>`,
  ending:()=>frame('Quyết định cuối cùng','00:00 · 25/12/1934',`Tiếng chuông Giáng sinh vang lên. Tàu đang tiến vào ga. Cảnh sát địa phương đã có mặt. Trước mặt Thanh tra là một tờ biên bản còn bỏ trống.
  <p>Mười hai năm trước, những người này từng đặt niềm tin vào pháp luật. Và pháp luật đã khiến họ thất vọng.</p>
- <h3>Thưa Thanh tra, ông sẽ lựa chọn điều gì?</h3>
+ <h3>Thưa Thanh tra, ${chiefPronoun()} sẽ lựa chọn điều gì?</h3>
  <small>Đoạn kết không thay đổi kết quả ván chơi.</small>
  ${next('justice','A · Ghi lại sự thật và giao họ cho cảnh sát')}${next('secret','B · Báo cáo rằng kẻ lạ mặt đã bỏ trốn')}`,false),
  justice:()=>end('Công lý','Đã khép lại','Thanh tra đặt bút ký vào biên bản. Những hành khách lần lượt bị áp giải xuống tàu. Không ai phản kháng.<p>Mười hai năm trước, họ từng đứng trước một phiên tòa với tư cách những người đi tìm công lý. Lần này, họ sẽ trở lại đó với tư cách bị cáo.</p>Ngoài sân ga, những hồi chuông Giáng sinh vẫn tiếp tục ngân vang.'),
- secret:()=>end('Sự im lặng','Chưa xác định được hung thủ','Thanh tra lặng lẽ gấp lá đơn năm 1922 lại và đặt vào túi áo. Trong báo cáo, ông viết rằng hung thủ đã bỏ trốn trước khi đoàn tàu đến ga.<p>Những hành khách hòa vào dòng người trong buổi sáng Giáng sinh. Không một ai ngoảnh lại.</p>Kể từ hôm ấy, bí mật của chuyến tàu Dạ Hành có thêm một người gìn giữ.')
+ secret:()=>end('Sự im lặng','Chưa xác định được hung thủ','Thanh tra lặng lẽ gấp lá đơn năm 1922 lại và đặt vào túi áo. Trong báo cáo, '+chiefPronoun()+' viết rằng hung thủ đã bỏ trốn trước khi đoàn tàu đến ga.<p>Những hành khách hòa vào dòng người trong buổi sáng Giáng sinh. Không một ai ngoảnh lại.</p>Kể từ hôm ấy, bí mật của chuyến tàu Dạ Hành có thêm một người gìn giữ.')
 });
 function end(title,status,words){
  const credit=`<aside class="book-credit">

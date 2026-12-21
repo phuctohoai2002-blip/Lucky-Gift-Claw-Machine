@@ -316,7 +316,13 @@ Object.assign(pages,{
  justice:()=>end('Công lý','Đã khép lại','Thanh tra đặt bút ký vào biên bản. Những hành khách lần lượt bị áp giải xuống tàu. Không ai phản kháng.<p>Mười hai năm trước, họ từng đứng trước một phiên tòa với tư cách những người đi tìm công lý. Lần này, họ sẽ trở lại đó với tư cách bị cáo.</p>Ngoài sân ga, những hồi chuông Giáng sinh vẫn tiếp tục ngân vang.'),
  secret:()=>end('Sự im lặng','Chưa xác định được hung thủ','Thanh tra lặng lẽ gấp lá đơn năm 1922 lại và đặt vào túi áo. Trong báo cáo, ông viết rằng hung thủ đã bỏ trốn trước khi đoàn tàu đến ga.<p>Những hành khách hòa vào dòng người trong buổi sáng Giáng sinh. Không một ai ngoảnh lại.</p>Kể từ hôm ấy, bí mật của chuyến tàu Dạ Hành có thêm một người gìn giữ.')
 });
-function end(title,status,words){return frame(title,'25/12/1934',words+'<hr>'+tag(status)+next('setup','Về phòng chờ'),false)}
+function end(title,status,words){
+ const credit=`<aside class="book-credit">
+   <img src="assets/agatha-christie.webp" alt="Bìa tiểu thuyết Án mạng trên chuyến tàu tốc hành phương Đông">
+   <p>Kịch bản game dựa trên tiểu thuyết <cite>Án mạng trên chuyến tàu tốc hành phương Đông</cite> của Nữ hoàng trinh thám <strong>Agatha Christie</strong>.</p>
+ </aside>`;
+ return frame(title,'25/12/1934',words+'<hr>'+tag(status)+credit+next('setup','Về phòng chờ'));
+}
 function render(){
  $('viewer').close();
  $('back').disabled=!trail.length;

@@ -184,7 +184,7 @@ const pages={
  <p>${s.secs} giây mỗi lượt. Không công khai mật hiệu hoặc thông tin riêng nhận được đầu game.</p>
  <b>Nhiệm vụ của Hành khách</b><p>Chứng minh bản thân là khách mời hợp lệ, tránh bị tình nghi và phối hợp cùng Thanh tra tìm ra hung thủ.</p>
  <b>Nhiệm vụ của Thanh tra</b><p>Quan sát, thu thập bằng chứng để vạch trần toàn bộ những kẻ đứng sau cái chết của Trịnh Đức Thành.</p>
- <small>Mọi giả thuyết đều có thể thay đổi khi xuất hiện bằng chứng mới.</small>${next('round','Bắt đầu thẩm vấn →')}</section></div>`,
+ ${next('round','Bắt đầu thẩm vấn →')}</section></div>`,
  clue1:()=>`<div class="grid"><section class="copy">${tag('Vật chứng 01 · Lời khai')}<div class="corridor"></div>
  ${quote('Hai người mặc trang phục giống nhau cùng xuất hiện tại một địa điểm trong khoảng thời gian xảy ra án mạng… Xin mời các vị tiếp tục.')}</section>${documentView(1)}</div>${next('round','Tiếp tục thẩm vấn →')}`,
  clue2:()=>`${tag('Vật chứng 02 · Trong chiếc cặp da dưới gầm giường nạn nhân')}${documentView(2)}

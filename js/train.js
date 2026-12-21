@@ -134,7 +134,7 @@ const evidence=[
  ()=>`${tag('Nhật báo Đông Dương · 24/12/1922')}<h3>Vụ án An Nhiên chính thức khép lại</h3>
  <p>Sau nhiều tháng xét xử, ông Trịnh Đức Thành được tuyên trắng án trong vụ án liên quan đến cái chết của cô gái trẻ An Nhiên vì không đủ bằng chứng kết tội.</p>
  <p>Thân nhân, bạn bè và những người từng chăm sóc An Nhiên đã đệ đơn yêu cầu tái điều tra. Yêu cầu sau đó bị bác bỏ.</p>
- <small>Bên lề có dòng chữ viết tay “Mười hai năm rồi. Họ vẫn chưa quên.”</small>
+ <small>Mười hai năm rồi. Chúng tôi vẫn chưa hề quên.</small>
  <hr><h3>Đơn yêu cầu tái điều tra</h3>Hà Nội, ngày 24 tháng 12 năm 1922.
  <p>Chúng tôi, những người ký tên dưới đây, kính đề nghị xem xét lại phán quyết liên quan đến cái chết của An Nhiên. Chừng nào sự thật chưa được làm sáng tỏ, chúng tôi sẽ không từ bỏ việc đòi lại công lý cho cô ấy.</p>
  Số người ký đơn · ${n()}<br>Tình trạng hồ sơ · Đã bác bỏ<p><small>Phần chữ ký bị ẩm mốc, không còn đọc được tên.</small></p>`,

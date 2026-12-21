@@ -85,7 +85,7 @@ figcaption{padding:6px;background:#11191a;border:2px solid black;font-size:16px;
 .document{padding:clamp(22px,3.5vw,48px);max-width:860px;margin:22px auto;display:flow-root;overflow-wrap:anywhere}
 .invitation{text-align:center;outline:5px double #977345;outline-offset:-13px}
 .invitation .actor{display:block;width:88px;margin:0 auto 8px;border-radius:50%;box-shadow:0 0 0 3px #957549}
-.note{padding:20px;transform:rotate(-.6deg);margin:18px 0}
+.note{padding:20px;transform:none;margin:18px 0}
 .boarding{border-block:10px double #976334}
 .boarding hr{border-top:3px dotted var(--line)}
 .note:after{content:'✦';position:absolute;top:-14px;right:13px;border-radius:50%;background:#9c2b20;border:5px double #671510;color:#e8bc88;text-align:center;width:32px;line-height:32px}
@@ -100,7 +100,7 @@ figcaption{padding:6px;background:#11191a;border:2px solid black;font-size:16px;
 .news{color:#261f14;background-color:#ded2af;transform:rotate(-.6deg)}
 .news .tag{font:clamp(26px,3vw,38px)/1.2 Pica;text-align:center;color:#271f19;text-transform:none;letter-spacing:0;border-block:4px double;padding:8px}
 .news h3{margin:17px 0;color:#2b241e}
-.news small{display:block;font:26px Pica;color:#7e271c;transform:rotate(-2deg)}
+.news small{display:block;font:26px Pica;color:#ac1515;transform:rotate(-2deg)}
 .petition h3{text-align:center;padding-bottom:12px}
 .ink{height:41px;margin-top:20px;filter:blur(4px);background:radial-gradient(ellipse,#3a2a1ba1,transparent 70%) 0 0/30% 100%,repeating-linear-gradient(117deg,transparent 0 9px,#37302a88 10px 12px)}
 .doc3{border-left:12px solid #70251a}
@@ -263,3 +263,17 @@ body[data-page=setup] main{width:100%;flex:1;display:grid;align-items:end;paddin
  body[data-page=setup]{background-position:37% center}
 }
 @media(max-width:480px){.mast nav{flex-wrap:nowrap;justify-content:center;width:100%}.mast nav>*{flex:none;white-space:nowrap;font-size:clamp(13px,3.9vw,16px);padding-inline:2vw}}
+
+/* Keep paired panels aligned and reserve room for two-digit seat numbers. */
+#app .grid{align-items:stretch}
+.grid>.card,.seats>*,.seats .person{min-width:0}
+.seats>.person>b{white-space:nowrap;flex:none;min-width:2ch}
+.seats>.person{gap:9px}
+.clippings>.document{width:100%;transform:none}
+@media(min-width:851px){
+ body[data-page=tickets] .grid>.card{display:flex;flex-direction:column;}
+ body[data-page=tickets] .center{align-items:center}
+ body[data-page=tickets] .card>hr{width:100%;margin-top:auto}
+ body[data-page=tickets] .seats{padding-bottom:22px}
+ body[data-page=tickets] .center>[data-do=copy]{margin-top:auto}
+}

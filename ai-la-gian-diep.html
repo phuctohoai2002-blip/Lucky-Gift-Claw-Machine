@@ -41,7 +41,8 @@ if(new URLSearchParams(location.search).get('view')==='rules'){
     </div></section>
   </section>
   <button class="btn outline" id="copyGuide">Sao chép liên kết luật chơi</button>
-  <p role="status" id="copyResult"></p>`;
+  <p role="status" id="copyResult"></p>
+  <p class="subtitle" style="margin-top:22px">Đây là cơ chế tổng quát để mọi người dễ hình dung trước thôi ạ. Vào kịch bản chính thức, phần cốt lõi vẫn giữ nguyên nhưng cách vận hành có thể biến tấu đôi chút — nên đừng đóng khung quá vào luật nhé, nhớ giữ một cái đầu lạnh!</p>`;
   document.querySelector('#copyGuide').onclick=async()=>{
     const link=new URL('ai-la-gian-diep.html?view=rules',location.href).href;
     const result=document.querySelector('#copyResult');

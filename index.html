@@ -1,6 +1,46 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phòng chơi · Hồ sơ trinh thám</title>
 <script>if(new URLSearchParams(location.search).get("view")==="rules")location.replace("ai-la-gian-diep.html?view=rules")</script>
-<link rel="stylesheet" href="css/train.css?v=24123"></head><body>
+<link rel="stylesheet" href="css/train.css?v=24123"><style>
+.hub .case{display:block;text-align:left;padding:16px 16px 24px;background:#152629;border:1px solid var(--line);color:var(--cream);border-radius:10px;font-weight:normal}
+.hub .case:hover{border-color:var(--gold)}
+#gate{width:min(92%,450px);border-radius:12px;padding:24px}
+#gate form{text-align:left;position:static}
+#gate h2{font-size:clamp(26px,5vw,38px)}
+#gate p{color:#ffa996;min-height:1.5em;margin:6px 0 14px;font-size:16px}
+#gate footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+#gate [type=submit]{background:var(--gold);color:#151d1d}
+</style></head><body>
 <main class="hub"><div class="tag">Phòng chơi · Trinh thám</div><h1>Chọn hồ sơ</h1><div class="grid">
-<a href="da-hanh.html"><img src="assets/night.webp" alt=""><h2>Chuyến tàu Dạ Hành</h2>Vào chuyên án →</a>
-<a href="ai-la-gian-diep.html"><img src="assets/scene.svg" alt=""><h2>Ai là gián điệp?</h2>Vào phòng chờ →</a></div></main></body></html>
+<button class="case" aria-haspopup="dialog"><img src="assets/night.webp" alt=""><h2>Chuyến tàu Dạ Hành</h2>Vào chuyên án →</button>
+<a href="ai-la-gian-diep.html"><img src="assets/scene.svg" alt=""><h2>Ai là gián điệp?</h2>Vào phòng chờ →</a></div></main>
+<dialog id="gate" aria-labelledby="title">
+<form method="dialog">
+<div class="tag">Hồ sơ mật · 2412</div>
+<h2 id="title">Chuyến tàu Dạ Hành</h2>
+<label>Mật khẩu vào phòng
+<input type="password" required autofocus autocomplete="off" aria-describedby="notice"></label>
+<p id="notice" role="alert"></p>
+<footer><button type="button">Hủy</button><button type="submit">Vào phòng →</button></footer>
+</form>
+</dialog>
+<script>
+const gate=document.querySelector('#gate'), field=gate.querySelector('input'), notice=gate.querySelector('p');
+document.querySelector('.case').onclick=()=>gate.showModal();
+gate.querySelector('[type=button]').onclick=()=>gate.close();
+gate.onclose=()=>{field.value='';notice.textContent=''};
+field.oninput=()=>notice.textContent='';
+gate.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const value=field.value;
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  if(!gate.open||field.value!==value)return;
+  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(hex==='c9c1334c9a6e923896b0d4b957d9b564a817d9fda24bbf40141c9018ad0dc12e'){
+    gate.close();
+    location.assign('da-hanh.html');
+  }else{
+    notice.textContent='Sai mật khẩu. Vui lòng thử lại.';
+    field.select();
+  }
+};
+</script></body></html>

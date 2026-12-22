@@ -164,12 +164,22 @@ function signatureHints(){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   return items.splice(Math.floor(seed/4294967296*items.length),1)[0];
  }
- const candidates=pax().map(i=>s.names[i].normalize().match(/\p{L}/gu)||[]).filter(chars=>chars.length>=2);
+ const names=s.names.map(name=>name.normalize().match(/\p{L}/gu)||[]);
+ const initials=names.map(chars=>chars[0]?.toLowerCase());
+ const candidates=pax().map(i=>{
+  const letters=names[i];
+  const shared=initials.indexOf(initials[i])!==initials.lastIndexOf(initials[i]);
+  const eligible=[];
+  letters.forEach((letter,pos)=>{
+   if((pos>0||shared)&&/^[bcdfghjklmnpqrstvwxzđ]$/i.test(letter))eligible.push(pos);
+  });
+  return {letters,eligible};
+ }).filter(({letters,eligible})=>letters.length>=2&&eligible.length);
  const slots=Array.from({length:n()},(_,i)=>i);
  const hints=new Map();
  while(candidates.length&&hints.size<2){
-  const letters=take(candidates);
-  const pos=take(letters.map((_,i)=>i));
+  const {letters,eligible}=take(candidates);
+  const pos=take(eligible);
   hints.set(take(slots),{letter:letters[pos],before:pos,after:letters.length-pos-1});
  }
  return hints;

@@ -156,7 +156,27 @@ const invite=()=>`<div class="grid"><div class="copy">${tag('Ga Hà Nội · 21:
  <div class="party">${pax().slice(0,7).map((i,j)=>`<span style="--delay:${j*.13}s">${avatar(i)}</span>`).join('')}</div>
  </div>${invitation()}</div>${next('midnight','Kết thúc buổi tiệc →')}`;
 // Anonymous pen strokes stay identical when the petition is reopened.
+// Derive the same two fragments on every visit without exposing the roster order.
+function signatureHints(){
+ let seed=2166136261;
+ for(const ch of String(s.id))seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ function take(items){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return items.splice(Math.floor(seed/4294967296*items.length),1)[0];
+ }
+ const candidates=pax().map(i=>s.names[i].normalize().match(/\p{L}/gu)||[]).filter(chars=>chars.length>=2);
+ const slots=Array.from({length:n()},(_,i)=>i);
+ const hints=new Map();
+ while(candidates.length&&hints.size<2){
+  const letters=take(candidates);
+  const positions=letters.map((_,i)=>i);
+  const pair=[take(positions),take(positions)].sort((a,b)=>a-b);
+  hints.set(take(slots),pair.map(i=>letters[i]).join(''));
+ }
+ return hints;
+}
 function signatures(){
+ const hints=signatureHints();
  const initials=[
   'M7 29 Q38 -6 27 20 T18 33 Q14 26 38 17 L30 30',
   'M9 23 C46 -6 13 42 16 33 Q40 4 34 21 L29 32',
@@ -171,6 +191,14 @@ function signatures(){
   'q14 -21 10 -3 t16 -7 q-14 28 13 -3 Q51 46 94 19'
  ];
  return '<div class="signatures">'+Array.from({length:n()},(_,i)=>{
+  const hint=hints.get(i);
+  if(hint)return `<svg class="fragment" role="img" aria-label="Chữ ký còn đọc được ${esc(hint)}" viewBox="0 0 108 54" style="transform:rotate(${i%2?-5:2}deg)">
+   <ellipse cx="78" cy="31" rx="17" ry="7" fill="#47362b" opacity=".24"/>
+   <path d="${initials[i%5]+tails[i%4]}" transform="translate(47 12) scale(.6 .84)" stroke-width="5" opacity=".6"/>
+   <path d="${'M56 36 '+tails[i%4]}" transform="translate(17 2) scale(.71 1)" stroke-width="2" opacity=".72"/>
+   <path d="M6 44 Q40 41 98 37" stroke-width="1.4" opacity=".65"/>
+   <text x="32" y="37" textLength="43" lengthAdjust="spacingAndGlyphs" text-anchor="middle">${esc(hint)}</text>
+  </svg>`;
   const path=initials[i%5]+tails[i%4]+' M14 37 Q48 '+(24+i%11)+' 91 '+(24+i%8);
   return `<svg role="img" aria-label="Chữ ký nhòe mực" viewBox="0 0 108 48" style="transform:rotate(${i*7%13-6}deg) scale(${.86+(i*3%7)*.02});opacity:${.70+(i*5%8)*.035}">
    <ellipse cx="${34+i*17%42}" cy="25" rx="18" ry="9" fill="#453625" opacity=".24"/>
@@ -413,4 +441,3 @@ app.onclick=async e=>{
 };
 render();tick();setInterval(tick,250);
 })();
-

@@ -142,8 +142,8 @@ const evidence=[
  <table><colgroup><col style="width:22%"><col><col style="width:14%"></colgroup>
  <tr><th>Ngày</th><th>Giao dịch</th><th>SL</th></tr>
  <tr><td>10/12</td><td>Phát hành vé khách danh dự</td><td>+01</td></tr>
- <tr><td>17/12</td><td>Phát hành vé theo danh sách đăng ký tập thể</td><td>+${num(n()+1)}</td></tr>
- <tr><td>24/12<br>20:45</td><td>Hủy một vé đoàn do hành khách vắng mặt</td><td>−01</td></tr>
+ <tr><td>17/12</td><td>Phát hành vé theo danh sách đăng ký tập thể</td><td>+${num(n()+2)}</td></tr>
+ <tr><td>24/12<br>20:45</td><td>Hủy vé trong danh sách đoàn do hai hành khách không có mặt khi điểm danh</td><td>−02</td></tr>
  <tr><td>24/12<br>20:50</td><td>Phát hành vé theo yêu cầu của Giám đốc Đường sắt</td><td>+01</td></tr></table>
  <p>Vé có hiệu lực · ${n()+2}<br>Hành khách thực tế · ${n()+2}</p><small>Phòng giao dịch hành khách, ga Hà Nội<br>Xác nhận lúc 20:55 ngày 24/12/1934</small>`
 ];
@@ -326,7 +326,7 @@ Object.assign(pages,{
  knives:()=>reveal('Khoang số 13',`Từng người khoác áo choàng đen, đi qua cùng một hành lang và bước vào cùng một căn phòng.<p>Có người ra tay trong căm phẫn. Có người run rẩy đến mức gần như không cầm nổi dao. Có người bước vào khi ông Thành đã trút hơi thở cuối cùng.</p>
  <p>Vì vậy các vết thương khác nhau cả về hướng và độ sâu. Nhân viên phục vụ khai đúng sự thật. Ông chỉ không ở đó đủ lâu để thấy những người còn lại.</p><b>Không ai biết nhát dao nào đã kết liễu mạng sống của ông Thành. Nhưng mỗi người đều góp một nhát dao vào bản án năm ấy.</b>`,'guest'),
  guest:()=>reveal('Vị khách ngoài dự tính',`<section class="card paper">${person(s.chief)}<hr>24/12/1934 · 20:50 · Phát hành theo yêu cầu của Giám đốc Đường sắt.</section>
- <p>Họ đã cố tình đặt hết chỗ trên toa tàu để không ai ngoài cuộc có thể đi cùng. Nhưng một vị trí trống không ngờ tới lại vô tình trở thành cơ hội để Thanh tra bước lên tàu.</p>
+ <p>Họ đã cố tình đặt hết chỗ trên toa tàu để không ai ngoài cuộc có thể đi cùng. Hai cái tên cuối danh sách chỉ được dùng để giữ chỗ. Khi cả hai vé bị hủy, một ghế vẫn bỏ trống. Chiếc ghế còn lại thuộc về Thanh tra.</p>
  <p>Thưa Thanh tra, ${chiefPronoun()} đã đúng về một điều. Trên chuyến tàu này thực sự có một người nằm ngoài kế hoạch. Một người đã vô tình bước vào cuộc trả thù kéo dài suốt mười hai năm.</p><h2>Người đó chính là ${chiefPronoun()}.</h2>`,'result','Mở hồ sơ →'),
  result:()=>`<div class="card center">${tag('Hồ sơ 2412 · '+s.votes.length+'/'+n()+' thủ phạm bị phát hiện')}<h1>${all()?'Thanh tra chiến thắng':'Kẻ giết người chiến thắng'}</h1>
  <p>Thưa Thanh tra, trong số những người tham gia cuộc thẩm vấn đêm nay, ${chiefPronoun()} là người vô tội duy nhất.</p>

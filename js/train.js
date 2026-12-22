@@ -137,7 +137,7 @@ const evidence=[
  <small>Mười hai năm rồi. Chúng tôi vẫn chưa hề quên.</small>
  <hr><h3>Đơn yêu cầu tái điều tra</h3>Hà Nội, ngày 24 tháng 12 năm 1922.
  <p>Chúng tôi, những người ký tên dưới đây, kính đề nghị xem xét lại phán quyết liên quan đến cái chết của An Nhiên. Chừng nào sự thật chưa được làm sáng tỏ, chúng tôi sẽ không từ bỏ việc đòi lại công lý cho cô ấy.</p>
- Số người ký đơn · ${n()}<br>Tình trạng hồ sơ · Đã bác bỏ<p><small>Phần chữ ký bị ẩm mốc, không còn đọc được tên.</small></p>`,
+ Tình trạng hồ sơ · Đã bác bỏ<p><small>Phần chữ ký bị ẩm mốc, không còn đọc được tên.</small></p>`,
  ()=>`<h3>Sổ đăng ký vé</h3>${tag('Toa hạng nhất · Tháng 12/1934')}
  <table><colgroup><col style="width:22%"><col><col style="width:14%"></colgroup>
  <tr><th>Ngày</th><th>Giao dịch</th><th>SL</th></tr>
@@ -155,12 +155,36 @@ const invite=()=>`<div class="grid"><div class="copy">${tag('Ga Hà Nội · 21:
  Đoàn tàu rời ga Hà Nội. Một toa hạng nhất được dành riêng cho những vị khách của Quỹ Bạch Hồng.
  <div class="party">${pax().slice(0,7).map((i,j)=>`<span style="--delay:${j*.13}s">${avatar(i)}</span>`).join('')}</div>
  </div>${invitation()}</div>${next('midnight','Kết thúc buổi tiệc →')}`;
+// Anonymous pen strokes stay identical when the petition is reopened.
+function signatures(){
+ const initials=[
+  'M7 29 Q38 -6 27 20 T18 33 Q14 26 38 17 L30 30',
+  'M9 23 C46 -6 13 42 16 33 Q40 4 34 21 L29 32',
+  'M5 21 Q55 0 26 17 Q2 34 26 30 L39 11 L30 30',
+  'M9 34 Q38 -6 28 17 Q7 39 22 18 Q33 1 33 30',
+  'M7 29 C18 6 46 3 22 27 S35 38 39 13 L30 30'
+ ];
+ const tails=[
+  'q17 -22 9 -3 t13 -5 q-8 20 10 1 t3 5 q8 7 29 -12',
+  'q22 -33 10 -9 t16 -5 q-8 25 9 2 t1 8 Q74 33 94 22',
+  'q22 -25 11 -6 t8 0 q7 -19 8 2 q17 -37 11 -8 T96 17',
+  'q14 -21 10 -3 t16 -7 q-14 28 13 -3 Q51 46 94 19'
+ ];
+ return '<div class="signatures">'+Array.from({length:n()},(_,i)=>{
+  const path=initials[i%5]+tails[i%4]+' M14 37 Q48 '+(24+i%11)+' 91 '+(24+i%8);
+  return `<svg role="img" aria-label="Chữ ký nhòe mực" viewBox="0 0 108 48" style="transform:rotate(${i*7%13-6}deg) scale(${.86+(i*3%7)*.02});opacity:${.70+(i*5%8)*.035}">
+   <ellipse cx="${34+i*17%42}" cy="25" rx="18" ry="9" fill="#453625" opacity=".24"/>
+   <path d="${path}" stroke-width="5" opacity=".36"/>
+   <path d="${path}" stroke-width="${1.6+i%4*.3}"/>
+  </svg>`;
+ }).join('')+'</div>';
+}
 function documentView(i){
  if(i===4)return invitation();
  const content=evidence[i]();
  if(i===2){
  const [news,petition]=content.split('<hr>');
- return `<div class="clippings"><article class="paper document news">${news}</article><article class="paper document petition">${petition}<div class="ink"></div></article></div>`;
+ return `<div class="clippings"><article class="paper document news">${news}</article><article class="paper document petition">${petition}${signatures()}</article></div>`;
  }
  return `<article class="paper document doc${i}">${i===0?'<div class="photo"><img src="assets/cabin.webp" alt="Hiện trường khoang số 13"></div>':i===1?face(2):''}${content}</article>`;
 }

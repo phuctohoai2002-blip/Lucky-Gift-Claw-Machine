@@ -102,7 +102,9 @@ figcaption{padding:6px;background:#11191a;border:2px solid black;font-size:16px;
 .news h3{margin:17px 0;color:#2b241e}
 .news small{display:block;font:26px Pica;color:#ac1515;transform:rotate(-2deg)}
 .petition h3{text-align:center;padding-bottom:12px}
-.ink{height:41px;margin-top:20px;filter:blur(4px);background:radial-gradient(ellipse,#3a2a1ba1,transparent 70%) 0 0/30% 100%,repeating-linear-gradient(117deg,transparent 0 9px,#37302a88 10px 12px)}
+.signatures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr));gap:12px 8px;margin-top:18px}
+.signatures svg{width:100%;max-width:122px;justify-self:center;stroke:#282435;stroke-linecap:round;fill:none;filter:blur(.65px)}
+.signatures ellipse,.signatures path:first-of-type{filter:blur(3px)}
 .doc3{border-left:12px solid #70251a}
 .doc3 th,.doc3 td{border:1px solid #766346;padding:10px;font-size:clamp(15px,2vw,19px)}
 .doc3 th{background:#443923;color:#ffedcd}

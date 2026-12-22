@@ -177,10 +177,24 @@ function signatureHints(){
  }).filter(({letters,eligible})=>letters.length>=2&&eligible.length);
  const slots=Array.from({length:n()},(_,i)=>i);
  const hints=new Map();
- while(candidates.length&&hints.size<2){
-  const {letters,eligible}=take(candidates);
-  const pos=take(eligible);
-  hints.set(take(slots),{letter:letters[pos],before:pos,after:letters.length-pos-1});
+ const key=letter=>letter.toLocaleLowerCase('vi');
+ const pairs=[];
+ for(let a=0;a<candidates.length;a++){
+  for(let b=a+1;b<candidates.length;b++){
+   const first=candidates[a],second=candidates[b];
+   const options=[];
+   for(const p of first.eligible)for(const q of second.eligible){
+    if(key(first.letters[p])!==key(second.letters[q]))options.push([p,q]);
+   }
+   if(options.length)pairs.push({first,second,options});
+  }
+ }
+ if(pairs.length){
+  const {first,second,options}=take(pairs);
+  const [p,q]=take(options);
+  for(const [person,pos] of [[first,p],[second,q]]){
+   hints.set(take(slots),{letter:person.letters[pos],before:pos,after:person.letters.length-pos-1});
+  }
  }
  return hints;
 }
@@ -203,7 +217,7 @@ function signatures(){
   const hint=hints.get(i);
   if(hint){
    const {letter,before,after}=hint;
-   const x=before ? (after ? 37+32*before/(before+after) : 85) : 22;
+   const x=22+63*before/Math.max(1,before+after);
    function smudge(start,end,count,variant){
     if(!count)return '';
     const width=end-start;

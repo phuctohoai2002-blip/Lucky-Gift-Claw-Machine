@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1114"><title>Ai là gián điệp?</title>
 <link rel="icon" type="image/png" sizes="64x64" href="assets/spy.png">
-<link rel="stylesheet" href="css/game.css?v=26d3e3fbe2"><link rel="stylesheet" href="css/titles.css?v=a36dbd4bd5"><link rel="stylesheet" href="css/board.css?v=9752ce8b3f"><style>@font-face{font-family:Pica;src:url("fonts/BHN IM FELL DW Pica Italic.ttf")}.guide .wrap{max-width:840px}.guide header{color:#f3cd95;font-weight:800}.guide .rule{padding-block:18px;align-items:flex-start}.guide .rule p{font-size:16px;line-height:1.65}.guide .rule .num{flex-shrink:0}.guide #copyGuide{margin-top:20px}.guide #copyResult{overflow-wrap:anywhere;user-select:all}.guide .subtitle{font-size:17px;line-height:1.55}</style></head><body><div class="wrap"><header><a style="color:#efcd91" href="index.html">‹ Phòng chơi</a><div class="pill" id="phaseBadge">PHÒNG CHỜ</div></header><main id="app"></main><div class="footer">AI LÀ GIÁN ĐIỆP · Một thiết bị dành cho quản trò · Không cần đăng nhập</div></div>
+<link rel="stylesheet" href="css/game.css?v=26d3e3fbe2"><link rel="stylesheet" href="css/titles.css?v=a36dbd4bd5"><link rel="stylesheet" href="css/board.css?v=9752ce8b3f"><style>@font-face{font-family:Pica;src:url("fonts/BHN IM FELL DW Pica Italic.ttf")}.guide .wrap{max-width:840px}.guide header{color:#f3cd95;font-weight:800}.guide .rule{padding-block:18px;align-items:flex-start}.guide .rule p{font-size:16px;line-height:1.65}.guide .rule .num{flex-shrink:0}.guide #copyGuide{margin-top:20px}.guide #copyResult{overflow-wrap:anywhere;user-select:all}.guide .subtitle{font-size:17px;line-height:1.55}.guide .demo-video{margin:22px 0 26px}.guide .demo-video h2{margin:0 0 12px;color:#f3cd95;font-size:19px}.guide .demo-video video{display:block;width:100%;height:auto;max-height: min(70vh, 520px);background:#05090b;border:1px solid rgba(243,205,149,.25);border-radius:12px}.guide .demo-video p{margin:10px 0 0;font-size:14px;opacity:.8}</style></head><body><div class="wrap"><header><a style="color:#efcd91" href="index.html">‹ Phòng chơi</a><div class="pill" id="phaseBadge">PHÒNG CHỜ</div></header><main id="app"></main><div class="footer">AI LÀ GIÁN ĐIỆP · Một thiết bị dành cho quản trò · Không cần đăng nhập</div></div>
 <script>
 if(new URLSearchParams(location.search).get('view')==='rules'){
   document.title='Luật chơi · Ai là gián điệp?';
@@ -10,6 +10,14 @@ if(new URLSearchParams(location.search).get('view')==='rules'){
   document.querySelector('#app').innerHTML=`
   <h1 class="title"><span class="lettering phase0"><span>Luật chơi</span></span></h1>
   <p class="subtitle">Dựa vào câu hỏi, câu trả lời và các manh mối để tìm ra những người đang che giấu bí mật.</p>
+  <section class="demo-video">
+    <h2>Video hướng dẫn</h2>
+    <video controls playsinline preload="metadata">
+      <source src="Demo.mp4" type="video/mp4">
+      Trình duyệt của bạn không hỗ trợ phát video.
+    </video>
+    <p>Xem video để nắm nhanh cách chơi trước khi bắt đầu.</p>
+  </section>
   <section class="panel">
     <section class="rule"><span class="num">1</span><div>
       <h2>Quét mã QR để nhận vai</h2>

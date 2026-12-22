@@ -169,9 +169,8 @@ function signatureHints(){
  const hints=new Map();
  while(candidates.length&&hints.size<2){
   const letters=take(candidates);
-  const positions=letters.map((_,i)=>i);
-  const pair=[take(positions),take(positions)].sort((a,b)=>a-b);
-  hints.set(take(slots),pair.map(i=>letters[i]).join(''));
+  const pos=take(letters.map((_,i)=>i));
+  hints.set(take(slots),{letter:letters[pos],before:pos,after:letters.length-pos-1});
  }
  return hints;
 }
@@ -192,13 +191,25 @@ function signatures(){
  ];
  return '<div class="signatures">'+Array.from({length:n()},(_,i)=>{
   const hint=hints.get(i);
-  if(hint)return `<svg class="fragment" role="img" aria-label="Chữ ký còn đọc được ${esc(hint)}" viewBox="0 0 108 54" style="transform:rotate(${i%2?-5:2}deg)">
-   <ellipse cx="78" cy="31" rx="17" ry="7" fill="#47362b" opacity=".24"/>
-   <path d="${initials[i%5]+tails[i%4]}" transform="translate(47 12) scale(.6 .84)" stroke-width="5" opacity=".6"/>
-   <path d="${'M56 36 '+tails[i%4]}" transform="translate(17 2) scale(.71 1)" stroke-width="2" opacity=".72"/>
-   <path d="M6 44 Q40 41 98 37" stroke-width="1.4" opacity=".65"/>
-   <text x="32" y="37" textLength="43" lengthAdjust="spacingAndGlyphs" text-anchor="middle">${esc(hint)}</text>
-  </svg>`;
+  if(hint){
+   const {letter,before,after}=hint;
+   const x=before ? (after ? 37+32*before/(before+after) : 85) : 22;
+   function smudge(start,end,count,variant){
+    if(!count)return '';
+    const width=end-start;
+    const strokes=count===1?'M1 31 Q29 -6 19 19 T8 31 Q36 6 30 24 T40 26':initials[variant%5]+tails[variant%4];
+    return `<g transform="translate(${start} 5) scale(${width/(count===1?40:96)} 1)">
+     <path d="${strokes}" stroke-width="7" opacity=".42" vector-effect="non-scaling-stroke"/>
+     <path d="${strokes}" stroke-width="2.2" opacity=".77" vector-effect="non-scaling-stroke" style="filter:blur(.85px)"/>
+    </g>`;
+   }
+   return `<svg class="fragment" role="img" aria-label="Chữ ký còn đọc được ${esc(letter)}" viewBox="0 0 108 54" style="transform:rotate(${i%2?-5:2}deg)">
+    ${smudge(6,x-13,before,i)}
+    ${smudge(x+13,101,after,i+2)}
+    <path d="M6 44 Q40 41 98 37" stroke-width="1.4" opacity=".65" style="filter:none"/>
+    <text x="${x}" y="36" text-anchor="middle">${esc(letter)}</text>
+   </svg>`;
+  }
   const path=initials[i%5]+tails[i%4]+' M14 37 Q48 '+(24+i%11)+' 91 '+(24+i%8);
   return `<svg role="img" aria-label="Chữ ký nhòe mực" viewBox="0 0 108 48" style="transform:rotate(${i*7%13-6}deg) scale(${.86+(i*3%7)*.02});opacity:${.70+(i*5%8)*.035}">
    <ellipse cx="${34+i*17%42}" cy="25" rx="18" ry="9" fill="#453625" opacity=".24"/>

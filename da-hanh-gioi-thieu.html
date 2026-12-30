@@ -30,12 +30,12 @@
 .preview-end{text-align:center;margin:30px auto 10px}
 .preview-end a{display:inline-block;padding:12px 18px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:4px}
 @media(max-width:650px){.preview-timeline,.preview-rules{grid-template-columns:1fr}.preview-hero{min-height:250px}}
-</style>
+ .preview-video{overflow:hidden;border:1px solid var(--line);background:#05090b;border-radius:6px;margin:18px 0}.preview-video video{display:block;width:100%;height:auto;max-height:min(72vh,640px);background:#05090b}.preview-section .preview-note{margin-top:22px}.preview-rules article p{line-height:1.7}</style>
 </head>
 <body>
 <header class="preview-head">
 <a class="brand" href="ai-la-gian-diep.html">← Phòng Ai là gián điệp?</a>
-<nav aria-label="Điều hướng"><a href="#boi-canh">Bối cảnh</a><a href="#dien-bien">Diễn biến</a><a href="#luat-choi">Cách chơi</a></nav>
+<nav aria-label="Điều hướng"><a href="#boi-canh">Bối cảnh</a><a href="#dien-bien">Diễn biến</a><a href="#video-demo">Video demo</a><a href="#vai-tro">Vai trò</a><a href="#luat-choi">Cách chơi</a></nav>
 </header>
 <main>
 <section class="preview-hero">
@@ -69,15 +69,35 @@
 <p>Chuyến tàu vẫn đang di chuyển. Một cuộc điều tra được mở ngay trên tàu, và không ai được phép rời khỏi đoàn tàu trước khi sự việc được làm sáng tỏ.</p>
 <p>Thanh tra trưởng tiếp quản hiện trường. Tất cả hành khách đều có thể nắm giữ một phần thông tin — nhưng không phải ai cũng sẵn sàng nói ra điều mình biết.</p>
 </section>
-<section class="story preview-section" id="luat-choi">
-<div class="tag">03 · Nhiệm vụ của người chơi</div>
-<h2>Quan sát · Đặt câu hỏi · Suy luận</h2>
-<p>Trong phần chơi Dạ Hành, mọi người sẽ cùng nhập vai những hành khách trên chuyến tàu. Mục tiêu là trao đổi thông tin, đối chiếu lời khai và tìm ra những người có liên quan đến vụ án.</p>
+<section class="story preview-section" id="video-demo">
+<div class="tag">03 · Xem trước cách chơi</div>
+<h2>Video hướng dẫn</h2>
+<p>Video minh họa cách vận hành một ván Ai là gián điệp: nhận vai bí mật, hỏi đáp A/B, chất vấn và bình chọn.</p>
+<div class="preview-video">
+<video controls playsinline preload="metadata" poster="assets/night.webp">
+<source src="Demo.mp4" type="video/mp4">
+Trình duyệt của bạn không hỗ trợ phát video.
+</video>
+</div>
+</section>
+<section class="story preview-section" id="vai-tro">
+<div class="tag">04 · Những người trên chuyến tàu</div>
+<h2>Mỗi người một thân phận</h2>
 <div class="preview-rules">
-<article><h3>01 · Nhận vai</h3><p>Mỗi người nhận thông tin nhân vật và nhiệm vụ riêng. Hãy đọc kỹ phần của mình và giữ kín những thông tin được yêu cầu.</p></article>
-<article><h3>02 · Hỏi đáp</h3><p>Người chơi lần lượt đặt câu hỏi theo hướng dẫn của quản trò. Câu trả lời và cách phản ứng đều có thể trở thành manh mối.</p></article>
-<article><h3>03 · Điều tra</h3><p>Các tài liệu, lời khai và manh mối sẽ được mở dần. Cả nhóm cần kết nối chúng thay vì vội vàng kết luận.</p></article>
-<article><h3>04 · Thảo luận và phán quyết</h3><p>Cuối cùng, mọi người đưa ra suy luận và thống nhất nghi phạm. Hãy dựa vào những gì đã được xác minh trong ván chơi.</p></article>
+<article><h3>Thanh tra</h3><p>Người phụ trách chỉ đạo cuộc điều tra, dẫn dắt quá trình xác minh và kết nối các thông tin được hé lộ. Thanh tra cần giữ bình tĩnh, quan sát lời khai và giúp cả nhóm đi đúng hướng.</p></article>
+<article><h3>Hành khách</h3><p>Trong số hành khách có thể có những người không phải khách thật sự mà đã trà trộn lên tàu bằng thân phận giả.</p><p><b>Khách thật</b> cần hợp tác, cung cấp thông tin và hỗ trợ Thanh tra tìm ra sự thật. <b>Kẻ giả mạo</b> phải che giấu thân phận, hòa vào đám đông và tránh để lộ sơ hở.</p></article>
+</div>
+<p class="preview-note">Đây là mô tả vai trò ở lớp cốt truyện. Vai cụ thể và thông tin riêng của từng người chỉ được công bố khi bắt đầu ván chơi.</p>
+</section>
+<section class="story preview-section" id="luat-choi">
+<div class="tag">05 · Nhiệm vụ của người chơi</div>
+<h2>Quan sát · Đặt câu hỏi · Suy luận</h2>
+<p>Phần vận hành ván chơi sử dụng cơ chế hỏi đáp A/B. Người chơi cần đưa ra lựa chọn, lắng nghe phản ứng của những người khác và tìm ra ai đang che giấu thân phận.</p>
+<div class="preview-rules">
+<article><h3>01 · Nhận vai bí mật</h3><p>Mỗi người được phân vai riêng. Người thuộc phe khách thật nhận cùng một từ khóa; kẻ giả mạo không biết từ khóa và phải tìm cách hòa nhập. Không tiết lộ trực tiếp thông tin bí mật.</p></article>
+<article><h3>02 · Vòng hỏi A/B</h3><p>Hệ thống chọn ngẫu nhiên người mở đầu. Người này chọn một người chưa trả lời và đặt câu hỏi có hai lựa chọn A hoặc B. Người vừa trả lời sẽ hỏi tiếp người kế tiếp; lượt cuối quay lại người mở đầu. Mỗi người hỏi một lần, trả lời một lần. Mỗi lượt có giới hạn thời gian do quản trò thiết lập.</p></article>
+<article><h3>03 · Lượt chất vấn</h3><p>Cả nhóm có một lượt chất vấn: hoặc cùng thống nhất câu hỏi A/B rồi chọn một người trả lời, hoặc cử một đại diện đặt câu hỏi và chỉ định người trả lời.</p></article>
+<article><h3>04 · Thảo luận và bình chọn</h3><p>Cả nhóm thảo luận trong thời gian quy định, sau đó chọn đúng số người bị nghi là kẻ giả mạo. Khách thật thắng nếu tìm đủ tất cả kẻ giả mạo; chỉ cần một kẻ lọt lưới, phe giả mạo thắng.</p></article>
 </div>
 <p class="preview-note">Đây là phần giới thiệu để mọi người nắm bối cảnh và hình dung cách chơi trước khi bắt đầu. Những tình tiết điều tra, tài liệu cụ thể và diễn biến quan trọng sẽ chỉ được mở trong ván chơi — trang này không tiết lộ lời giải hay các nút thắt của câu chuyện.</p>
 <div class="preview-end"><a href="ai-la-gian-diep.html">← Quay lại phòng Ai là gián điệp</a></div>

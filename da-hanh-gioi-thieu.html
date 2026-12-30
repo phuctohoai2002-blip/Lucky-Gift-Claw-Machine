@@ -18,9 +18,24 @@
 .preview-section{max-width:900px;margin:24px auto;padding:clamp(20px,4vw,42px);line-height:1.75}
 .preview-section h2{margin-top:8px}
 .preview-section .tag{margin-bottom:12px}
-.preview-rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.preview-rules article{padding:18px;border:1px solid var(--line);background:#0d191b}
-.preview-rules h3{font-size:25px;color:var(--gold)}
+.preview-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.preview-rules article{min-width:0;text-align:center;padding:10px 8px}
+.preview-rules h3{font-size:25px;color:var(--gold);margin:10px 0 6px}
+.role-figure{height:190px;display:flex;align-items:end;justify-content:center;margin:0 auto 12px}
+.role-figure svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.role-figure .ink{fill:#17272a;stroke:#c6a36b;stroke-width:2.5;stroke-linejoin:round}
+.role-figure .coat{fill:#253638;stroke:#c6a36b;stroke-width:2.5;stroke-linejoin:round}
+.role-figure .skin{fill:#d6ad83;stroke:#c6a36b;stroke-width:2}
+.role-figure .detail{fill:none;stroke:#d8bd8d;stroke-width:2.5;stroke-linecap:round}
+.role-figure .shadow{fill:#030708;stroke:#8e7958;stroke-width:2.5;stroke-linejoin:round}
+.role-figure .glow{fill:#d7b56e;filter:drop-shadow(0 0 5px #d7b56e)}
+.investigation-steps{list-style:none;padding:0;margin:22px 0;counter-reset:step}
+.investigation-steps li{counter-increment:step;position:relative;margin:0 0 0 23px;padding:0 0 28px 38px;border-left:1px solid #92754b}
+.investigation-steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.investigation-steps li:before{content:counter(step,decimal-leading-zero);position:absolute;left:-22px;top:0;width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;background:#101d20;color:var(--gold);font:16px Pica,serif}
+.investigation-steps h3{color:var(--gold);font-size:23px;margin:0 0 5px}
+.investigation-steps p{margin:0;max-width:760px}
+.preview-section .objective-title{margin-top:34px}
 .preview-note{border-left:3px solid var(--gold);padding:14px 18px;background:#edc98e12;color:#f1e4ca}
 .preview-end{text-align:center;margin:30px auto 10px}
 .preview-end a{display:inline-block;padding:12px 18px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:4px}
@@ -28,19 +43,104 @@
 .preview-video video{display:block;width:100%;height:auto;max-height:min(72vh,640px);background:#05090b}
 .preview-section .preview-note{margin-top:22px}
 .preview-rules article p{line-height:1.7}
-@media(max-width:650px){.preview-rules{grid-template-columns:1fr}.preview-hero{min-height:250px}}
+@media(max-width:700px){.preview-rules{grid-template-columns:1fr}.role-figure{height:165px}.preview-hero{min-height:250px}}
 </style>
 </head>
 <body>
 <header class="preview-head">
 <a class="brand" href="ai-la-gian-diep.html">← Phòng Ai là gián điệp?</a>
-<nav aria-label="Điều hướng"><a href="#mo-dau">Mở đầu</a><a href="#boi-canh">Bối cảnh</a><a href="#video-demo">Video demo</a><a href="#vai-tro">Vai trò</a><a href="#luat-choi">Cách chơi</a></nav>
+<nav aria-label="Điều hướng"><a href="#mo-dau">Mở đầu</a><a href="#boi-canh">Bối cảnh</a><a href="#video-demo">Video demo</a><a href="#vai-tro">Vai trò</a><a href="#quy-trinh">Quy trình điều tra</a></nav>
 </header>
 <main>
 <section class="preview-hero" id="mo-dau">
 <div><div class="tag">HỒ SƠ 2412 · ĐÊM GIÁNG SINH 1934</div><h1>Dạ Hành</h1>
 <p>Một chuyến tàu, một vụ án mạng và những người mang theo bí mật riêng.</p>
 <p>Trong bóng đêm, góc nhìn chúng ta được thấy chưa chắc là tất cả sự thật.</p></div>
+</section>
+<section class="story preview-section" id="boi-canh">
+<div class="tag">02 · Bối cảnh</div>
+<h2>Chuyến tàu định mệnh</h2>
+<p>Hà Nội, đêm 24/12/1934. Trên chuyến tàu đêm dành cho những người đăng ký tham dự buổi tiệc của Quỹ từ thiện Bạch Hồng, ông Trịnh Đức Thành, người đứng sau sự kiện bí ẩn ấy, được phát hiện đã tử vong trong phòng số 13.</p>
+<p>Không ai được rời đi. Cuộc điều tra bắt đầu, và kẻ gây án có thể đang ngồi ngay cạnh bạn.</p>
+</section>
+<section class="story preview-section" id="video-demo">
+<div class="tag">03 · Video demo</div>
+<h2>TRƯỚC KHI LÊN TÀU</h2>
+<p>Xem nhanh video bên dưới để hình dung nhịp một ván chơi.</p>
+<div class="preview-video">
+<video controls playsinline preload="metadata" poster="assets/night.webp">
+<source src="Demo.mp4" type="video/mp4">
+Trình duyệt của bạn không hỗ trợ phát video.
+</video>
+</div>
+</section>
+<section class="story preview-section" id="vai-tro">
+<div class="tag">04 · Vai trò</div>
+<h2>AI ĐANG ẨN GIẤU ĐIỀU GÌ?</h2>
+<div class="preview-rules role-row">
+<article>
+<div class="role-figure" aria-hidden="true">
+<svg viewBox="0 0 160 190" role="img">
+<path class="ink" d="M42 184 48 119Q51 101 69 96L91 96Q109 101 112 119L119 184Z"/>
+<path class="coat" d="M49 112 80 130 111 112 124 184H36Z"/>
+<path class="skin" d="M66 76H94V104Q80 119 66 104Z"/>
+<ellipse class="skin" cx="80" cy="59" rx="27" ry="34"/>
+<path class="ink" d="M52 57Q48 23 79 20Q111 21 108 57L100 44Q81 51 59 43Z"/>
+<path class="ink" d="M42 45Q80 30 118 45L115 53H45Z"/>
+<path class="detail" d="M80 132 69 151 80 163 91 151Z M80 132V183"/>
+<circle cx="108" cy="89" r="18" fill="none" stroke="#d8bd8d" stroke-width="4"/>
+<path class="detail" d="m121 102 13 14"/>
+</svg>
+</div>
+<h3>Thanh tra</h3>
+<p>Dẫn dắt cuộc điều tra, điều phối nhịp hỏi đáp và ghi nhận các điểm bất thường.</p>
+</article>
+<article>
+<div class="role-figure" aria-hidden="true">
+<svg viewBox="0 0 160 190" role="img">
+<path class="coat" d="M39 184 46 119Q50 101 66 97H94Q110 101 114 119L121 184Z"/>
+<path class="skin" d="M66 78H94V104Q80 116 66 104Z"/>
+<ellipse class="skin" cx="80" cy="59" rx="27" ry="34"/>
+<path class="ink" d="M53 56Q49 25 78 22Q107 22 108 57L101 43Q82 49 59 43Z"/>
+<path class="coat" d="M65 107 80 127 95 107 107 184H53Z"/>
+<path class="detail" d="M80 128V181 M69 137 80 146 91 137"/>
+<path class="ink" d="M35 184H125"/>
+</svg>
+</div>
+<h3>Hành khách</h3>
+<p>Những người có mặt trên chuyến tàu; cần phối hợp, đối chiếu lời khai và manh mối để lần ra sự thật.</p>
+</article>
+<article>
+<div class="role-figure" aria-hidden="true">
+<svg viewBox="0 0 160 190" role="img">
+<path class="shadow" d="M23 184 31 115Q38 89 59 84L57 66Q48 38 65 21Q81 4 100 24Q119 42 104 69L102 85Q124 96 130 121L137 184Z"/>
+<path d="M49 72Q43 40 65 22Q83 9 101 27Q117 45 104 73L93 62 79 69 63 61Z" fill="#05090a"/>
+<path class="glow" d="M57 61 73 56 69 64Z M87 56 103 61 91 64Z"/>
+<path d="M64 91Q80 104 97 91L110 184H49Z" fill="#05090a"/>
+<path d="M80 106V178" stroke="#554832" stroke-width="2"/>
+<path d="M31 184H137" stroke="#8e7958" stroke-width="2"/>
+</svg>
+</div>
+<h3>Kẻ giả mạo</h3>
+<p>Trong số hành khách, có thể có những kẻ giả mạo trà trộn, giữ kín thân phận và xoay xở để không lộ sơ hở trước các câu hỏi chất vấn.</p>
+</article>
+</div>
+</section>
+<section class="story preview-section" id="quy-trinh">
+<div class="tag">05 · Quy trình điều tra</div>
+<h2>BỐN NHỊP ĐIỀU TRA</h2>
+<ol class="investigation-steps">
+<li><h3>Quét QR</h3><p>Quét mã, nhập số thứ tự, kiểm tra đúng tên rồi mới mở. Đọc kỹ nhiệm vụ, ghi nhớ từ khóa và che kín màn hình.</p></li>
+<li><h3>Hỏi đáp A/B</h3><p>Theo màn hình chung, người có lượt chọn một người chưa trả lời và đưa ra hai lựa chọn A/B xoay quanh từ khóa (không nói thẳng từ khóa). Đồng hồ đếm ngược chạy ngay khi chọn người; trả lời xong thì đặt câu hỏi tiếp. Lượt cuối quay về người mở đầu. Mỗi người hỏi 1 lần, trả lời 1 lần.</p></li>
+<li><h3>Đối chiếu manh mối</h3><p>Manh mối lần lượt xuất hiện. So chúng với toàn bộ lượt hỏi đáp để tìm mâu thuẫn và khoanh vùng những người có dấu hiệu bất thường.</p></li>
+<li><h3>Thảo luận và kết luận</h3><p>Cả nhóm rà lại các câu trả lời, nêu nghi vấn và chốt lựa chọn trên màn hình trước khi hết giờ. Sự thật được mở sau khi xác nhận.</p></li>
+</ol>
+<h2 class="objective-title">Mục tiêu cuộc điều tra</h2>
+<p>Xác định đúng toàn bộ những người là thủ phạm đã ra tay trước khi sự thật được công bố.</p>
+</section>
+<section class="story preview-section preview-end" id="bat-dau">
+<h2>SẴN SÀNG LÊN TÀU?</h2>
+<a href="ai-la-gian-diep.html">QUAY LẠI PHÒNG CHƠI</a>
 </section>
 <section class="story preview-section" id="boi-canh">
 <div class="tag">02 · Bối cảnh</div>
